@@ -24,6 +24,6 @@
   { "i": "18", "x": 0, "y": 90, "widget_id": 18, "w": 5, "h": 10, "minW": 4, "minH": 8, "static": false },
   { "i": "19", "x": 5, "y": 90, "widget_id": 19, "w": 5, "h": 10, "minW": 4, "minH": 8, "static": false },
   
-  { "i": "20", "x": 0, "y": 100, "widget_id": 20, "w": 5, "h": 10, "minW": 4, "minH": 8, "static": false },
-  { "i": "21", "x": 5, "y": 100, "widget_id": 21, "w": 5, "h": 10, "minW": 4, "minH": 8, "static": false }
+  { "i": "20", "x": 0, "y": 100, "widget_id": 20, "w": 10, "h": 10, "minW": 4, "minH": 8, "static": false },
+  { "i": "21", "x": 0, "y": 110, "widget_id": 21, "w": 10, "h": 10, "minW": 4, "minH": 8, "static": false }
 ]

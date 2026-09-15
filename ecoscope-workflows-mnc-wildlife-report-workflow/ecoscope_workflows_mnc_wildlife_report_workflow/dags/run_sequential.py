@@ -83,6 +83,7 @@ from ecoscope_workflows_ext_mnc.tasks.transformation import (
 from ecoscope_workflows_ext_mnc.tasks.transformation import (
     order_categorical_by_number as order_categorical_by_number,
 )
+from ecoscope_workflows_ext_ste.tasks.filter import filter_rows as filter_rows
 from ecoscope_workflows_ext_ste.tasks.io import (
     fetch_and_persist_file as fetch_and_persist_file,
 )
@@ -1311,6 +1312,30 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    positive_ele_values = (
+        task(filter_rows)
+        .validate()
+        .set_task_instance_id("positive_ele_values")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            column_name="herd_size",
+            op="gt",
+            value=0,
+            df=map_ele_herd,
+            reset_index=True,
+            **(params.get("positive_ele_values") or {}),
+        )
+        .call()
+    )
+
     apply_ele_bins = (
         task(apply_classification)
         .validate()
@@ -1325,7 +1350,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=map_ele_herd,
+            df=positive_ele_values,
             input_column_name="herd_size",
             output_column_name="herd_size_bins",
             label_options={"label_ranges": True, "label_decimals": 0},
@@ -2081,6 +2106,30 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    positive_buff_values = (
+        task(filter_rows)
+        .validate()
+        .set_task_instance_id("positive_buff_values")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            column_name="herd_size",
+            op="gt",
+            value=0,
+            df=map_buff_herd,
+            reset_index=True,
+            **(params.get("positive_buff_values") or {}),
+        )
+        .call()
+    )
+
     apply_buff_bins = (
         task(apply_classification)
         .validate()
@@ -2095,7 +2144,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=map_buff_herd,
+            df=positive_buff_values,
             input_column_name="herd_size",
             output_column_name="herd_size_bins",
             label_options={"label_ranges": True, "label_decimals": 0},

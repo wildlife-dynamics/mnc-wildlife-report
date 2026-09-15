@@ -583,11 +583,21 @@ workflow:
       default: "Undefined"
       keep_unmapped: false
 
+  - name: Retain values greater than zero for elephants 
+    id: positive_ele_values 
+    task: ecoscope_workflows_ext_ste.tasks.filter.filter_rows
+    partial: 
+      column_name: herd_size 
+      op: gt
+      value: 0
+      df: ${{ workflow.map_ele_herd.return }}
+      reset_index: true 
+
   - name: Apply classification to herd size (bins) for elephants
     id: apply_ele_bins
     task: apply_classification
     partial: 
-      df: ${{ workflow.map_ele_herd.return }}
+      df: ${{ workflow.positive_ele_values.return }}
       input_column_name: "herd_size"
       output_column_name: "herd_size_bins"
       label_options: 
@@ -964,11 +974,21 @@ workflow:
       default: "Undefined"
       keep_unmapped: false
 
+  - name: Retain values greater than zero for buffalos
+    id: positive_buff_values 
+    task: ecoscope_workflows_ext_ste.tasks.filter.filter_rows
+    partial: 
+      column_name: herd_size 
+      op: gt
+      value: 0
+      df: ${{ workflow.map_buff_herd.return }}
+      reset_index: true 
+
   - name: Apply classification to herd size (bins) for buffalos
     id: apply_buff_bins
     task: apply_classification
     partial: 
-      df: ${{ workflow.map_buff_herd.return }}
+      df: ${{ workflow.positive_buff_values.return }}
       input_column_name: "herd_size"
       output_column_name: "herd_size_bins"
       label_options: 
