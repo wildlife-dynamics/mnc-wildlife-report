@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — MNC Wildlife Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Wildlife Report</a>
+      <nav>
+        <a href="index.html">Overview</a>
+        <a href="user-guide.html" class="active">User Guide</a>
+        <a href="troubleshooting.html">Troubleshooting</a>
+        <a href="https://github.com/wildlife-dynamics/mnc-wildlife-report">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>User Guide</h1>
+    <p class="lede">How to add the MNC Wildlife Report workflow to Ecoscope, fill in its form, run it, and read and download what it produces.</p>
+
+    <h2 id="need">What you need</h2>
+    <ul>
+      <li>An <strong>EarthRanger data source</strong> for Mara North Conservancy in Ecoscope, with an account that can read the wildlife sighting and incident events listed under <a href="#events">The events it reads</a>.</li>
+    </ul>
+
+    <h2 id="load">1. Add the workflow</h2>
+    <p>In Ecoscope, go to <strong>Workflow Templates</strong>, click <strong>Add Workflow Template</strong>, paste this repository's address into <strong>Github Link</strong> and click <strong>Add Template</strong>:</p>
+    <pre><code>https://github.com/wildlife-dynamics/mnc-wildlife-report.git</code></pre>
+    <p>The template appears in the list as <strong>MNC Wildlife Report</strong>. Click its card to open the form.</p>
+
+    <h3 id="connection">If you have no EarthRanger data source yet</h3>
+    <p>Go to <strong>Data Sources</strong>, click <strong>Connect</strong> and choose <strong>EarthRanger</strong>:</p>
+    <table>
+      <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source Name</td><td>A name you will recognise, e.g. <code>Mara North Conservancy</code></td></tr>
+        <tr><td>EarthRanger URL</td><td>The site's address, e.g. <code>your-site.pamdas.org</code></td></tr>
+        <tr><td>EarthRanger Username</td><td>Your EarthRanger username</td></tr>
+        <tr><td>EarthRanger Password</td><td>Your EarthRanger password</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The username and password are not checked when you save them. A wrong password shows up as an error when the workflow runs.</p>
+
+    <h2 id="configure">2. Fill in the form</h2>
+    <p>The form has three cards. Fields marked <em>required</em> must be filled in.</p>
+
+    <h3 id="workflow-details">Workflow Details</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Workflow Name <em>(required)</em></td><td>A name for this run, shown at the top of the dashboard, e.g. <code>Wildlife report, October 2026</code>.</td><td>&mdash;</td></tr>
+        <tr><td>Workflow Description</td><td>Optional notes, shown under the name.</td><td>empty</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="time-range">Time Range</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Since <em>(required)</em></td><td>The start of the period to report on.</td><td>&mdash;</td></tr>
+        <tr><td>Until <em>(required)</em></td><td>The end of the period.</td><td>&mdash;</td></tr>
+        <tr><td>Timezone</td><td>Choose <code>Africa/Nairobi</code>. The dates in the tables are counted in this time zone. Left empty, they are counted in UTC (03:00 to 03:00 Nairobi time).</td><td>empty (UTC)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="connect-er">Connect to EarthRanger</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source <em>(required)</em></td><td>Your Mara North EarthRanger data source, from the list of the data sources you have set up.</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="run">3. Run it</h2>
+    <p>Click <strong>Submit</strong>. The workflow then:</p>
+    <ol>
+      <li>Loads the Mara North conservancy boundaries and the parcels across the river, which come with the workflow.</li>
+      <li>Fetches the wildlife sighting and incident events in the time range, in every state (new, active and resolved), including events without a location, and reads their form fields by the titles on the EarthRanger forms.</li>
+      <li>Splits them by species and incident type, tidies the fields (see <a href="#cleaning">How the fields are tidied</a>), and counts them.</li>
+      <li>Saves each table as a CSV, draws the maps and charts, saves each as HTML and PNG, and builds the dashboard.</li>
+    </ol>
+
+    <h3 id="events">The events it reads</h3>
+    <table>
+      <thead><tr><th>Section</th><th>EarthRanger event types</th></tr></thead>
+      <tbody>
+        <tr><td>Wildlife incidents</td><td>Snare, Fire, Wildlife Carcass, Wildlife Injury, Wildlife Treatment (<code>snare_rep</code>, <code>fire_rep</code>, <code>wildlife_carcass_rep</code>, <code>wildlife_injury_rep</code>, <code>wildlife_treatment_rep</code>)</td></tr>
+        <tr><td>Elephant, Buffalo</td><td><code>elephant_sighting_rep</code>, <code>buffalo_sighting_rep</code></td></tr>
+        <tr><td>Lion, Leopard, Cheetah</td><td><code>lion_sighting_rep</code>, <code>leopardsightingrep</code>, <code>cheetah_sighting_rep</code></td></tr>
+        <tr><td>Giraffe, Hartebeest, Rhino</td><td><code>giraffe_sighting</code>, <code>hartebeest_sighting</code>, <code>rhino_sighting_rep</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="cleaning">How the fields are tidied</h3>
+    <ul>
+      <li><strong>Numbers</strong> (herd sizes, group sizes, counts) are whole numbers. A number left empty on a form stays blank: it is not counted as 0 and is left out of averages.</li>
+      <li>A <strong>herd type</strong> left empty is <em>Unspecified</em>.</li>
+      <li>A <strong>pride</strong> or <strong>individual</strong> left empty, or recorded as <em>Other (specify in comments)</em>, is <em>Unknown</em>.</li>
+      <li>An incident's <strong>Details</strong> joins the key fields of its form, in this order, skipping empty ones: snares (number found, status, planned action), fires (status, direction, cause), carcasses (suspected cause, visible injury), injuries (type, age, severity, action taken), treatments (vet attending, prognosis), then comments. A long comment is cut at 160 characters; the full text stays in EarthRanger.</li>
+    </ul>
+
+    <h2 id="results">4. Read the results</h2>
+    <figure>
+      <img src="assets/herd-size-map.png" alt="Elephant herd size map: blue circles labelled with herd sizes over satellite imagery, nearby herds merged into larger circles" />
+      <figcaption>The elephant herd size map, from made-up sightings drawn on Mara census blocks from a test EarthRanger site, not on Mara North's boundaries.</figcaption>
+    </figure>
+    <p>Every map has the conservancy boundaries in white and the parcels across the river in yellow on satellite imagery, and opens on Mara North. Hover over a point to see its details.</p>
+
+    <h3 id="incidents">Wildlife incidents</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Wildlife Incident Map</td><td>Each incident as a point: snares red, fires orange, carcasses violet, injured wildlife pink, veterinary treatments teal.</td></tr>
+        <tr><td>Wildlife Incidents per Type</td><td>The number of incidents of each type.</td></tr>
+        <tr><td>Wildlife Incidents</td><td>One row per incident, oldest first: <strong>Date</strong>, <strong>Incident</strong>, <strong>Species</strong> (carcasses, injuries and treatments) and <strong>Details</strong>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="herds">Elephant and buffalo</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Herd Size Map</td><td>Each herd as a circle labelled with its size. Herds whose circles would touch on screen merge into one circle labelled with their total; zoom in and they split apart again. Bigger totals draw bigger circles. A herd seen on two days is two circles, and they add up if they merge.</td></tr>
+        <tr><td>Herd Sizes</td><td>A bar chart of the sightings in each herd size band. The bands are fixed so that one month compares with the next: elephants 1, 2–5, 6–10, 11–20, 21–50 and 51+; buffalo 1, 2–10, 11–50, 51–200, 201–500 and 501+. Sightings with no herd size are left out.</td></tr>
+        <tr><td>Herd Type Map</td><td>Each sighting coloured by herd type: Mixed orange, Bachelor light blue, Female + Calf pink, Unspecified grey.</td></tr>
+        <tr><td>Sightings per Herd Type</td><td><strong>Sightings</strong> and <strong>Average Herd Size</strong> per herd type. Sightings with no herd size count here, and are left out of the average.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="cats">Lion, leopard and cheetah</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Sightings Map</td><td>Each sighting coloured by pride (lion) or individual (leopard, cheetah). Colours are given in alphabetical order, so a pride keeps its colour from one month to the next while the same prides are seen; Unknown is always grey.</td></tr>
+        <tr><td>Sightings per Pride / per Individual</td><td><strong>Sightings</strong> and <strong>Average Group Size</strong> per pride or individual.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="counts">Giraffe, hartebeest and rhino</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Giraffe / Hartebeest Sightings Map</td><td>Each sighting as a point. Hover for its total, adults, juveniles and calves.</td></tr>
+        <tr><td>Giraffe / Hartebeest Sightings per Day</td><td><strong>Sightings</strong> per day and the animals counted (the sum of the sightings' total counts). A group seen twice in a day is counted twice.</td></tr>
+        <tr><td>Rhino Sightings Map, Rhino Sightings per Day</td><td>Where and when rhinos were seen. Mara North's rhino sightings carry no form fields, so there is nothing more to show.</td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="assets/summary-tables.png" alt="Wildlife Incidents per Type and Elephant Sightings per Herd Type tables" />
+      <figcaption>Wildlife Incidents per Type and Elephant Sightings per Herd Type, from the workflow's test data: made-up sightings and incidents.</figcaption>
+    </figure>
+    <p>Every table can be sorted by clicking a column heading and filtered from the heading's menu. Events without a location count in the tables and are left off the maps.</p>
+
+    <h2 id="downloads">5. Download the tables, maps and charts</h2>
+    <p>There are two ways to take the results away:</p>
+    <ul>
+      <li><strong>From a table:</strong> each table has a download button in its widget, which saves the table as a CSV.</li>
+      <li><strong>From the Files list:</strong> the dashboard lists every table as a CSV and every map and chart as a PNG image, in the same order as the dashboard. Click a file to download it.</li>
+    </ul>
+    <table>
+      <thead><tr><th>File</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>wildlife_incidents_map.png</code></td><td>Wildlife Incident Map</td></tr>
+        <tr><td><code>wildlife_incidents.csv</code></td><td>Wildlife Incidents: <code>Date</code>, <code>Incident</code>, <code>Species</code>, <code>Details</code></td></tr>
+        <tr><td><code>wildlife_incidents_per_type.csv</code></td><td>Wildlife Incidents per Type: <code>Incident</code>, <code>Incidents</code></td></tr>
+        <tr><td><code>elephant_herd_size_map.png</code>, <code>elephant_herd_size_chart.png</code>, <code>elephant_herd_type_map.png</code></td><td>The elephant herd size map, herd sizes chart and herd type map</td></tr>
+        <tr><td><code>elephant_sightings_per_herd_type.csv</code></td><td>Elephant Sightings per Herd Type: <code>Herd Type</code>, <code>Sightings</code>, <code>Average Herd Size</code></td></tr>
+        <tr><td><code>buffalo_herd_size_map.png</code>, <code>buffalo_herd_size_chart.png</code>, <code>buffalo_herd_type_map.png</code></td><td>The buffalo maps and chart</td></tr>
+        <tr><td><code>buffalo_sightings_per_herd_type.csv</code></td><td>Buffalo Sightings per Herd Type</td></tr>
+        <tr><td><code>lion_sightings_map.png</code>, <code>lion_sightings_per_pride.csv</code></td><td>Lion map; <code>Pride</code>, <code>Sightings</code>, <code>Average Group Size</code></td></tr>
+        <tr><td><code>leopard_sightings_map.png</code>, <code>leopard_sightings_per_individual.csv</code></td><td>Leopard map; <code>Individual</code>, <code>Sightings</code>, <code>Average Group Size</code></td></tr>
+        <tr><td><code>cheetah_sightings_map.png</code>, <code>cheetah_sightings_per_individual.csv</code></td><td>Cheetah map and table, as for leopard</td></tr>
+        <tr><td><code>giraffe_sightings_map.png</code>, <code>giraffe_sightings_per_day.csv</code></td><td>Giraffe map; <code>Date</code>, <code>Sightings</code>, <code>Giraffes Counted</code></td></tr>
+        <tr><td><code>hartebeest_sightings_map.png</code>, <code>hartebeest_sightings_per_day.csv</code></td><td>Hartebeest map; <code>Date</code>, <code>Sightings</code>, <code>Hartebeest Counted</code></td></tr>
+        <tr><td><code>rhino_sightings_map.png</code>, <code>rhino_sightings_per_day.csv</code></td><td>Rhino map; <code>Date</code>, <code>Sightings</code></td></tr>
+      </tbody>
+    </table>
+    <p>The run's results folder also has each map, chart and table as an HTML file. A species or incident type with nothing recorded in the period leaves its widgets empty.</p>
+
+    <h2 id="problems">6. If something goes wrong</h2>
+    <p>See <a href="troubleshooting.html">Troubleshooting</a> for missing sightings, numbers that don't match and failed runs.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>MNC Wildlife Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-wildlife-report">wildlife-dynamics/mnc-wildlife-report</a> on GitHub</p>
+  </footer>
+</body>
+</html>

@@ -14,24 +14,23 @@ from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
 from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
+from ecoscope.platform.tasks.results import create_geojson_layer as create_geojson_layer
+from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
 from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
 from ecoscope.platform.tasks.transformation import filter_df as filter_df
+from ecoscope.platform.tasks.transformation import map_columns as map_columns
 from ecoscope_workflows_ext_custom.tasks.io import load_df as load_df
 from ecoscope_workflows_ext_custom.tasks.results import (
-    create_geojson_layer as create_geojson_layer_1,
+    view_state_from_gdf_pydeck as view_state_from_gdf_pydeck,
 )
-from ecoscope_workflows_ext_custom.tasks.results import (
-    set_base_maps_pydeck as set_base_maps_pydeck,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
+from ecoscope_workflows_ext_custom.tasks.spatial_ops import envelope_gdf as envelope_gdf
+from ecoscope_workflows_ext_custom.tasks.spatial_ops import (
     fix_invalid_geometries as fix_invalid_geometries,
 )
-from ecoscope_workflows_ext_ste.tasks.io import (
-    fetch_and_persist_file as fetch_and_persist_file,
-)
+from ecoscope_workflows_ext_mnc.tasks.io import load_mnc_file as load_mnc_file
 from wt_contracts import validate as _validate
 from wt_task import task
 from wt_task.testing import create_func_magicmock  # 🧪
@@ -42,125 +41,86 @@ get_events = create_func_magicmock(  # 🧪
     anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="get_events",  # 🧪
 )  # 🧪
-from ecoscope.platform.tasks.io import persist_df as persist_df
-from ecoscope.platform.tasks.transformation import (
-    add_temporal_index as add_temporal_index,
-)
-from ecoscope.platform.tasks.transformation import (
-    extract_column_as_type as extract_column_as_type,
-)
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    filter_row_values as filter_row_values,
-)
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    compute_view_state_from_gdf as compute_view_state_from_gdf,
-)
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    envelope_gdf as envelope_gdf,
-)
 
 process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
+    anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="process_events_details",  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.analysis import summarize_df as summarize_df
+from ecoscope.platform.tasks.filter import (
+    get_timezone_from_time_range as get_timezone_from_time_range,
+)
+from ecoscope.platform.tasks.io import persist_df as persist_df
 from ecoscope.platform.tasks.io import persist_text as persist_text
+from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
 from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
-from ecoscope.platform.tasks.skip import never as never
-from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
-from ecoscope.platform.tasks.transformation import map_columns as map_columns
-from ecoscope.platform.tasks.transformation import (
-    normalize_json_column as normalize_json_column,
-)
-from ecoscope_workflows_ext_big_life.tasks.results import draw_map as draw_map_2
-from ecoscope_workflows_ext_custom.tasks.io import html_to_png as html_to_png
-from ecoscope_workflows_ext_custom.tasks.results import (
-    create_scatterplot_layer as create_scatterplot_layer_1,
-)
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    drop_column_prefix as drop_column_prefix,
-)
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    drop_null_geometry as drop_null_geometry_1,
-)
-from ecoscope_workflows_ext_mnc.tasks.summary import (
-    make_wildlife_summary_table as make_wildlife_summary_table,
-)
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    combine_deckgl_map_layers as combine_deckgl_map_layers,
-)
-from ecoscope_workflows_ext_wwf_virunga.tasks.transformation import (
-    map_column_value as map_column_value,
-)
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
 from ecoscope.platform.tasks.results import (
     create_plot_widget_single_view as create_plot_widget_single_view,
 )
-from ecoscope.platform.tasks.transformation import (
-    apply_classification as apply_classification,
+from ecoscope.platform.tasks.results import (
+    create_scatterplot_layer as create_scatterplot_layer,
 )
-from ecoscope_workflows_ext_big_life.tasks.results import (
-    create_clustered_labeled_scatterplot_layer as create_clustered_labeled_scatterplot_layer,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    convert_columns_to_int as convert_columns_to_int,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    fill_missing_values as fill_missing_values,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    order_categorical_by_number as order_categorical_by_number,
-)
-from ecoscope_workflows_ext_ste.tasks.filter import filter_rows as filter_rows
-from ecoscope_workflows_ext_wwf_virunga.tasks.plot import (
-    draw_bar_chart as draw_bar_chart_1,
-)
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
 from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
+from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import draw_table as draw_table
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
+from ecoscope.platform.tasks.skip import never as never
+from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
+from ecoscope.platform.tasks.transformation import (
+    convert_column_values_to_numeric as convert_column_values_to_numeric,
+)
+from ecoscope.platform.tasks.transformation import (
+    convert_values_to_timezone as convert_values_to_timezone,
+)
+from ecoscope.platform.tasks.transformation import (
+    decompose_datetime as decompose_datetime,
+)
+from ecoscope.platform.tasks.transformation import (
+    drop_column_prefix as drop_column_prefix,
+)
+from ecoscope.platform.tasks.transformation import (
+    drop_null_geometry as drop_null_geometry,
+)
+from ecoscope.platform.tasks.transformation import fill_na as fill_na
+from ecoscope.platform.tasks.transformation import map_values as map_values
+from ecoscope.platform.tasks.transformation import (
+    normalize_json_column as normalize_json_column,
+)
+from ecoscope.platform.tasks.transformation import sort_values as sort_values
+from ecoscope_workflows_ext_custom.tasks.io import html_to_png as html_to_png
+from ecoscope_workflows_ext_custom.tasks.results import (
+    combine_map_layers_pydeck as combine_map_layers_pydeck,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    draw_bar_chart_by_mode as draw_bar_chart_by_mode,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    convert_columns_to_int as convert_columns_to_int,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    replace_column_values as replace_column_values,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    set_index_column as set_index_column,
+)
+from ecoscope_workflows_ext_mnc.tasks.results import (
+    create_clustered_labeled_scatterplot_layer as create_clustered_labeled_scatterplot_layer,
+)
+from ecoscope_workflows_ext_mnc.tasks.results import (
+    draw_cluster_map as draw_cluster_map,
+)
+from ecoscope_workflows_ext_mnc.tasks.transformation import (
+    combine_columns_as_text as combine_columns_as_text,
+)
+from ecoscope_workflows_ext_mnc.tasks.transformation import (
+    label_value_bands as label_value_bands,
+)
 
 
 def main(params: dict[str, Any], validate_params_schema: bool = True):
@@ -174,7 +134,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -182,6 +141,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -191,7 +151,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -199,7 +158,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("time_range") or {}))
+        .with_tracing()
+        .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
 
@@ -208,7 +168,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -216,6 +175,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(groupers=[], **(params.get("groupers") or {}))
         .call()
     )
@@ -225,7 +185,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client_name")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -233,16 +192,16 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client_name") or {}))
         .call()
     )
 
     configure_base_maps = (
-        task(set_base_maps_pydeck)
+        task(set_base_maps)
         .validate()
         .set_task_instance_id("configure_base_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -250,16 +209,17 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             base_maps=[
                 {
-                    "url": "https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-                    "opacity": 0.8,
+                    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    "opacity": 1,
                     "max_zoom": 20,
                 },
                 {
-                    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}",
-                    "opacity": 0.35,
+                    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+                    "opacity": 1,
                     "max_zoom": 20,
                 },
             ],
@@ -268,12 +228,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    persist_mnc_gpkg = (
-        task(fetch_and_persist_file)
+    conservancies_file = (
+        task(load_mnc_file)
         .validate()
-        .set_task_instance_id("persist_mnc_gpkg")
+        .set_task_instance_id("conservancies_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -281,23 +240,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            url="https://www.dropbox.com/scl/fi/14rcy4lkwp7xgewj3xf7k/mnc_conservancy.gpkg?rlkey=mtqo7ivxrnvjonm2z1zez6h6f&st=gtdi4vv0&dl=0",
-            output_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            overwrite_existing=False,
-            retries=3,
-            unzip=False,
-            **(params.get("persist_mnc_gpkg") or {}),
+            filename="mnc_conservancy.gpkg", **(params.get("conservancies_file") or {})
         )
         .call()
     )
 
-    download_mnc_parcels = (
-        task(fetch_and_persist_file)
+    parcels_file = (
+        task(load_mnc_file)
         .validate()
-        .set_task_instance_id("download_mnc_parcels")
+        .set_task_instance_id("parcels_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -305,23 +259,19 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            url="https://www.dropbox.com/scl/fi/33rdzy896rh91gtkfs2j3/mnc_across_the_river_parcels.gpkg?rlkey=xima1v0rozc0h9h78esfogx6q&st=o3gkk5p1&dl=0",
-            output_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            overwrite_existing=False,
-            retries=3,
-            unzip=False,
-            **(params.get("download_mnc_parcels") or {}),
+            filename="mnc_across_the_river_parcels.gpkg",
+            **(params.get("parcels_file") or {}),
         )
         .call()
     )
 
-    load_comm_shp = (
+    load_conservancies = (
         task(load_df)
         .validate()
-        .set_task_instance_id("load_comm_shp")
+        .set_task_instance_id("load_conservancies")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -329,21 +279,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            file_path=persist_mnc_gpkg,
+            file_path=conservancies_file,
             layer=None,
             deserialize_json=False,
-            **(params.get("load_comm_shp") or {}),
+            **(params.get("load_conservancies") or {}),
         )
         .call()
     )
 
-    fix_comm_geom = (
+    del conservancies_file
+
+    fix_conservancies = (
         task(fix_invalid_geometries)
         .validate()
-        .set_task_instance_id("fix_comm_geom")
+        .set_task_instance_id("fix_conservancies")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -351,16 +303,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(gdf=load_comm_shp, **(params.get("fix_comm_geom") or {}))
+        .with_tracing()
+        .partial(
+            gdf=load_conservancies,
+            keep_geometry_type=True,
+            **(params.get("fix_conservancies") or {}),
+        )
         .call()
     )
+
+    del load_conservancies
 
     filter_conservancy_boundary = (
         task(filter_df)
         .validate()
         .set_task_instance_id("filter_conservancy_boundary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -368,23 +326,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fix_comm_geom,
+            df=fix_conservancies,
             column_name="grazing_zone",
             op="equal",
             value="Conservancy",
+            values=None,
             reset_index=True,
             **(params.get("filter_conservancy_boundary") or {}),
         )
         .call()
     )
 
-    filter_mara_north = (
-        task(filter_df)
+    name_conservancy_boundary = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("filter_mara_north")
+        .set_task_instance_id("name_conservancy_boundary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -392,23 +351,53 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fix_comm_geom,
+            df=filter_conservancy_boundary,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"name": "Conservancy"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("name_conservancy_boundary") or {}),
+        )
+        .call()
+    )
+
+    del filter_conservancy_boundary
+
+    filter_mara_north = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("filter_mara_north")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=fix_conservancies,
             column_name="name",
             op="equal",
             value="Mara North Conservancy",
+            values=None,
             reset_index=True,
             **(params.get("filter_mara_north") or {}),
         )
         .call()
     )
 
-    load_mnc_parcels = (
+    del fix_conservancies
+
+    load_parcels = (
         task(load_df)
         .validate()
-        .set_task_instance_id("load_mnc_parcels")
+        .set_task_instance_id("load_parcels")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -416,21 +405,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            file_path=download_mnc_parcels,
+            file_path=parcels_file,
             layer=None,
             deserialize_json=False,
-            **(params.get("load_mnc_parcels") or {}),
+            **(params.get("load_parcels") or {}),
         )
         .call()
     )
 
-    create_conservancy_layer = (
-        task(create_geojson_layer_1)
+    del parcels_file
+
+    name_parcels = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("create_conservancy_layer")
+        .set_task_instance_id("name_parcels")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -438,32 +429,62 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            geodataframe=filter_conservancy_boundary,
+            df=load_parcels,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"NAME": "Parcel", "LEASE CODE": "Lease Code"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("name_parcels") or {}),
+        )
+        .call()
+    )
+
+    del load_parcels
+
+    create_conservancy_layer = (
+        task(create_geojson_layer)
+        .validate()
+        .set_task_instance_id("create_conservancy_layer")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=name_conservancy_boundary,
             data_url=None,
             layer_style={
                 "filled": False,
                 "stroked": True,
-                "get_line_color": [169, 169, 169, 255],
-                "get_line_width": 1.75,
+                "get_line_color": [255, 255, 255, 230],
+                "get_line_width": 2,
+                "line_width_units": "pixels",
             },
             legend={
-                "title": "",
-                "values": [{"label": "Conservancy Boundary", "color": "#a9a9a9"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Map layers",
+                "values": [{"label": "Conservancy boundary", "color": "#ffffff"}],
             },
+            zoom=False,
+            tooltip_columns=["Conservancy"],
             **(params.get("create_conservancy_layer") or {}),
         )
         .call()
     )
 
+    del name_conservancy_boundary
+
     create_parcels_layer = (
-        task(create_geojson_layer_1)
+        task(create_geojson_layer)
         .validate()
         .set_task_instance_id("create_parcels_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -471,33 +492,84 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            geodataframe=load_mnc_parcels,
+            geodataframe=name_parcels,
             data_url=None,
             layer_style={
                 "filled": True,
                 "stroked": True,
-                "get_fill_color": [189, 183, 107, 60],
-                "get_line_color": [189, 183, 107, 255],
+                "get_fill_color": [240, 228, 140, 70],
+                "get_line_color": [240, 228, 140, 255],
                 "get_line_width": 1.5,
+                "line_width_units": "pixels",
             },
             legend={
-                "title": "Map Layers",
-                "values": [{"label": "Parcels", "color": "#bdb76b"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Map layers",
+                "values": [{"label": "Parcels across the river", "color": "#f0e48c"}],
             },
+            zoom=False,
+            tooltip_columns=["Parcel", "Lease Code"],
             **(params.get("create_parcels_layer") or {}),
         )
         .call()
     )
+
+    del name_parcels
+
+    zoom_to_envelope = (
+        task(envelope_gdf)
+        .validate()
+        .set_task_instance_id("zoom_to_envelope")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=filter_mara_north,
+            expansion_factor=1.5,
+            **(params.get("zoom_to_envelope") or {}),
+        )
+        .call()
+    )
+
+    del filter_mara_north
+
+    gdf_image_extent = (
+        task(view_state_from_gdf_pydeck)
+        .validate()
+        .set_task_instance_id("gdf_image_extent")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=zoom_to_envelope,
+            pitch=0,
+            bearing=0,
+            max_zoom=15,
+            **(params.get("gdf_image_extent") or {}),
+        )
+        .call()
+    )
+
+    del zoom_to_envelope
 
     get_events_data = (
         task(get_events)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("get_events_data")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -505,6 +577,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client_name,
             time_range=time_range,
@@ -535,24 +608,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "wildlife_treatment_rep",
                 "wildlife_carcass_rep",
             ],
-            raise_on_empty=True,
+            raise_on_empty=False,
             include_details=True,
             include_updates=False,
             include_related_events=False,
-            include_null_geometry=False,
+            include_null_geometry=True,
             include_display_values=False,
             force_point_geometry=True,
+            event_states=None,
             **(params.get("get_events_data") or {}),
         )
         .call()
     )
 
-    persist_wildlife_evs = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_wildlife_evs")
+    process_event_details = (
+        task(process_events_details)
+        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
+        .set_task_instance_id("process_event_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -560,22 +633,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            filename="wildlife_events",
             df=get_events_data,
-            **(params.get("persist_wildlife_evs") or {}),
+            client=er_client_name,
+            map_to_titles=True,
+            ordered=True,
+            **(params.get("process_event_details") or {}),
         )
         .call()
     )
 
-    extract_event_date = (
-        task(extract_column_as_type)
+    del er_client_name, get_events_data
+
+    local_timezone = (
+        task(get_timezone_from_time_range)
         .validate()
-        .set_task_instance_id("extract_event_date")
+        .set_task_instance_id("local_timezone")
         .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
         .with_tracing()
+        .partial(time_range=time_range, **(params.get("local_timezone") or {}))
+        .call()
+    )
+
+    local_event_time = (
+        task(convert_values_to_timezone)
+        .validate()
+        .set_task_instance_id("local_event_time")
+        .handle_errors()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -583,22 +674,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=get_events_data,
-            column_name="time",
-            output_type="date",
-            output_column_name="date",
+            df=process_event_details,
+            timezone=local_timezone,
+            columns=["time"],
+            **(params.get("local_event_time") or {}),
+        )
+        .call()
+    )
+
+    del process_event_details, local_timezone
+
+    extract_event_date = (
+        task(decompose_datetime)
+        .validate()
+        .set_task_instance_id("extract_event_date")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=local_event_time,
+            datetime_column="time",
+            components=["date"],
+            remove_source=False,
+            column_prefix=None,
             **(params.get("extract_event_date") or {}),
         )
         .call()
     )
 
-    events_temporal = (
-        task(add_temporal_index)
+    del local_event_time
+
+    incident_events = (
+        task(filter_df)
         .validate()
-        .set_task_instance_id("events_temporal")
+        .set_task_instance_id("incident_events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -606,294 +724,30 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=extract_event_date,
-            time_col="date",
-            groupers=groupers,
-            cast_to_datetime=True,
-            format="mixed",
-            **(params.get("events_temporal") or {}),
-        )
-        .call()
-    )
-
-    zoom_to_envelope = (
-        task(envelope_gdf)
-        .validate()
-        .set_task_instance_id("zoom_to_envelope")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(gdf=filter_mara_north, **(params.get("zoom_to_envelope") or {}))
-        .call()
-    )
-
-    gdf_image_extent = (
-        task(compute_view_state_from_gdf)
-        .validate()
-        .set_task_instance_id("gdf_image_extent")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            pitch=0,
-            bearing=0,
-            max_zoom=15,
-            gdf=zoom_to_envelope,
-            **(params.get("gdf_image_extent") or {}),
-        )
-        .call()
-    )
-
-    filter_wildlife_events = (
-        task(filter_row_values)
-        .validate()
-        .set_task_instance_id("filter_wildlife_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=events_temporal,
-            column="event_type",
+            column_name="event_type",
+            op="is_any_of",
+            value="",
             values=[
                 "snare_rep",
                 "fire_rep",
+                "wildlife_carcass_rep",
                 "wildlife_injury_rep",
                 "wildlife_treatment_rep",
-                "wildlife_carcass_rep",
-            ],
-            **(params.get("filter_wildlife_events") or {}),
-        )
-        .call()
-    )
-
-    process_wild_incidents = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_wild_incidents")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_wildlife_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_wild_incidents") or {}),
-        )
-        .call()
-    )
-
-    normalize_wildlife_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_wildlife_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_wild_incidents,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_wildlife_events") or {}),
-        )
-        .call()
-    )
-
-    drop_wild_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_wild_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_wildlife_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_wild_prefix") or {}),
-        )
-        .call()
-    )
-
-    map_wildlife_inc = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("map_wildlife_inc")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=drop_wild_prefix,
-            drop_columns=[
-                "index",
-                "time",
-                "event_category",
-                "reported_by",
-                "serial_number",
-            ],
-            retain_columns=[],
-            rename_columns={},
-            raise_if_not_found=False,
-            **(params.get("map_wildlife_inc") or {}),
-        )
-        .call()
-    )
-
-    persist_wildlife_csv = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_wildlife_csv")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            filename="wildlife_events_recorded",
-            df=map_wildlife_inc,
-            **(params.get("persist_wildlife_csv") or {}),
-        )
-        .call()
-    )
-
-    generate_wild_summary = (
-        task(make_wildlife_summary_table)
-        .validate()
-        .set_task_instance_id("generate_wild_summary")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_wildlife_inc,
-            value_map={
-                "fire_rep": "Fire",
-                "snare_rep": "Snare",
-                "wildlife_carcass_rep": "Wildlife carcass",
-                "wildlife_injury_rep": "Injured wildlife",
-                "wildlife_treatment_rep": "Veterinary treatment",
-            },
-            max_unique=6,
-            shorten_width=300,
-            order=None,
-            **(params.get("generate_wild_summary") or {}),
-        )
-        .call()
-    )
-
-    persist_wildlife_df = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_wildlife_df")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename="wildlife_incidents_summary_table",
-            filetype="csv",
-            df=generate_wild_summary,
-            **(params.get("persist_wildlife_df") or {}),
-        )
-        .call()
-    )
-
-    wildlife_events_recorded = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("wildlife_events_recorded")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            groupby_cols=["date"],
-            summary_params=[
-                {
-                    "display_name": "no_of_events",
-                    "aggregator": "nunique",
-                    "column": "id",
-                }
             ],
             reset_index=True,
-            df=map_wildlife_inc,
-            **(params.get("wildlife_events_recorded") or {}),
+            **(params.get("incident_events") or {}),
         )
         .call()
     )
 
-    wildlife_events_df = (
-        task(persist_df)
+    incident_normalized = (
+        task(normalize_json_column)
         .validate()
-        .set_task_instance_id("wildlife_events_df")
+        .set_task_instance_id("incident_normalized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -901,22 +755,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=wildlife_events_recorded,
-            filename="wildlife_incidents_recorded_by_date",
-            **(params.get("wildlife_events_df") or {}),
+            df=incident_events,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("incident_normalized") or {}),
         )
         .call()
     )
 
-    drop_null_inc = (
-        task(drop_null_geometry_1)
+    del incident_events
+
+    incident_unpacked = (
+        task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("drop_null_inc")
+        .set_task_instance_id("incident_unpacked")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -924,20 +780,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            gdf=map_wildlife_inc,
-            geometry_column="geometry",
-            **(params.get("drop_null_inc") or {}),
+            df=incident_normalized,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("incident_unpacked") or {}),
         )
         .call()
     )
 
-    apply_wildlife_colormap = (
-        task(apply_color_map)
+    del incident_normalized
+
+    incident_named = (
+        task(map_values)
         .validate()
-        .set_task_instance_id("apply_wildlife_colormap")
+        .set_task_instance_id("incident_named")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -945,53 +804,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            input_column_name="event_type",
-            output_column_name="colors",
-            colormap="tab10",
-            df=drop_null_inc,
-            **(params.get("apply_wildlife_colormap") or {}),
-        )
-        .call()
-    )
-
-    map_wildlife_values = (
-        task(map_column_value)
-        .validate()
-        .set_task_instance_id("map_wildlife_values")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            df=apply_wildlife_colormap,
-            col="event_type",
-            new_col="event_type_mapped",
-            mapping={
-                "fire_rep": "Fire",
+            df=incident_unpacked,
+            column_name="event_type",
+            value_map={
                 "snare_rep": "Snare",
+                "fire_rep": "Fire",
                 "wildlife_carcass_rep": "Wildlife carcass",
                 "wildlife_injury_rep": "Injured wildlife",
                 "wildlife_treatment_rep": "Veterinary treatment",
             },
-            default="Undefined",
-            keep_unmapped=False,
-            **(params.get("map_wildlife_values") or {}),
+            missing_values="preserve",
+            replacement=None,
+            output_column_name=None,
+            **(params.get("incident_named") or {}),
         )
         .call()
     )
 
-    generate_wildlife_layer = (
-        task(create_scatterplot_layer_1)
+    del incident_unpacked
+
+    incident_details = (
+        task(combine_columns_as_text)
         .validate()
-        .set_task_instance_id("generate_wildlife_layer")
+        .set_task_instance_id("incident_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -999,33 +837,41 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": "colors",
-                "get_line_color": "colors",
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Wildlife Incidents",
-                "label_column": "event_type_mapped",
-                "color_column": "colors",
-                "sort": "ascending",
-            },
-            geodataframe=map_wildlife_values,
-            **(params.get("generate_wildlife_layer") or {}),
+            df=incident_named,
+            columns=[
+                "Number of Snares Found",
+                "Status",
+                "Planned Action",
+                "Cause",
+                "Direction Fire is Moving",
+                "Suspected Cause",
+                "Visible Injury",
+                "Injury Type",
+                "Injury Age",
+                "Severity",
+                "Action Taken",
+                "Vet Attending",
+                "Vet Prognosis",
+                "Comments",
+            ],
+            output_column="Details",
+            separator="; ",
+            include_column_names=True,
+            max_length=160,
+            **(params.get("incident_details") or {}),
         )
         .call()
     )
 
-    combine_custom_wildlife = (
-        task(combine_deckgl_map_layers)
+    del incident_named
+
+    incident_columns = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("combine_custom_wildlife")
+        .set_task_instance_id("incident_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1033,20 +879,33 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_wildlife_layer,
-            **(params.get("combine_custom_wildlife") or {}),
+            df=incident_details,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "event_type",
+                "Species",
+                "Details",
+            ],
+            rename_columns={"time_date": "Date", "event_type": "Incident"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("incident_columns") or {}),
         )
         .call()
     )
 
-    draw_wildlife_map = (
-        task(draw_map_2)
+    del incident_details
+
+    incident_by_date = (
+        task(sort_values)
         .validate()
-        .set_task_instance_id("draw_wildlife_map")
+        .set_task_instance_id("incident_by_date")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1054,25 +913,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_wildlife,
-            view_state=gdf_image_extent,
-            **(params.get("draw_wildlife_map") or {}),
+            df=incident_columns,
+            column_name="Date",
+            ascending=True,
+            na_position="last",
+            **(params.get("incident_by_date") or {}),
         )
         .call()
     )
 
-    persist_wildlife_urls = (
-        task(persist_text)
+    incident_list = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("persist_wildlife_urls")
+        .set_task_instance_id("incident_list")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1080,41 +936,147 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
+        .partial(
+            df=incident_by_date,
+            drop_columns=[],
+            retain_columns=["Date", "Incident", "Species", "Details"],
+            rename_columns={},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("incident_list") or {}),
+        )
+        .call()
+    )
+
+    del incident_by_date
+
+    incident_list_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("incident_list_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=incident_list, column="Date", **(params.get("incident_list_csv") or {})
+        )
+        .call()
+    )
+
+    persist_incident_list = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_incident_list")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_wildlife_map,
-            filename="wildlife_incidents_map.html",
-            **(params.get("persist_wildlife_urls") or {}),
+            filetype="csv",
+            df=incident_list_csv,
+            filename="wildlife_incidents",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_incident_list") or {}),
         )
         .call()
     )
 
-    wildlife_map_widget = (
-        task(create_map_widget_single_view)
+    del incident_list_csv
+
+    incident_list_table_html = (
+        task(draw_table)
         .validate()
-        .set_task_instance_id("wildlife_map_widget")
+        .set_task_instance_id("incident_list_table_html")
         .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
         .with_tracing()
+        .partial(
+            dataframe=incident_list,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("incident_list_table_html") or {}),
+        )
+        .call()
+    )
+
+    del incident_list
+
+    incident_list_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("incident_list_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=incident_list_table_html,
+            filename="wildlife_incidents.html",
+            **(params.get("incident_list_table_url") or {}),
+        )
+        .call()
+    )
+
+    del incident_list_table_html
+
+    incident_list_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("incident_list_table_widget")
+        .handle_errors()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Wildlife Incident Map",
-            data=persist_wildlife_urls,
-            **(params.get("wildlife_map_widget") or {}),
+            title="Wildlife Incidents",
+            data=incident_list_table_url,
+            **(params.get("incident_list_table_widget") or {}),
         )
         .call()
     )
 
-    convert_wildlife_map_png = (
-        task(html_to_png)
+    del incident_list_table_url
+
+    incident_types_raw = (
+        task(summarize_df)
         .validate()
-        .set_task_instance_id("convert_wildlife_map_png")
+        .set_task_instance_id("incident_types_raw")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1122,26 +1084,397 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
+        .partial(
+            df=incident_columns,
+            groupby_cols=["Incident"],
+            summary_params=[
+                {
+                    "display_name": "Incidents",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                }
+            ],
+            reset_index=True,
+            **(params.get("incident_types_raw") or {}),
+        )
+        .call()
+    )
+
+    incident_types = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("incident_types")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=incident_types_raw,
+            columns=["Incidents"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("incident_types") or {}),
+        )
+        .call()
+    )
+
+    del incident_types_raw
+
+    incident_types_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("incident_types_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=incident_types,
+            column="Incident",
+            **(params.get("incident_types_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_incident_types = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_incident_types")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=incident_types_csv,
+            filename="wildlife_incidents_per_type",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_incident_types") or {}),
+        )
+        .call()
+    )
+
+    del incident_types_csv
+
+    incident_types_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("incident_types_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=incident_types,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("incident_types_table_html") or {}),
+        )
+        .call()
+    )
+
+    del incident_types
+
+    incident_types_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("incident_types_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=incident_types_table_html,
+            filename="wildlife_incidents_per_type.html",
+            **(params.get("incident_types_table_url") or {}),
+        )
+        .call()
+    )
+
+    del incident_types_table_html
+
+    incident_types_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("incident_types_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Wildlife Incidents per Type",
+            data=incident_types_table_url,
+            **(params.get("incident_types_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del incident_types_table_url
+
+    incident_colored = (
+        task(apply_color_map)
+        .validate()
+        .set_task_instance_id("incident_colored")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=incident_columns,
+            input_column_name="Incident",
+            output_column_name="incident_color",
+            colormap={
+                "Snare": "#e15759",
+                "Fire": "#f28e2b",
+                "Wildlife carcass": "#c77dff",
+                "Injured wildlife": "#ff9da7",
+                "Veterinary treatment": "#76b7b2",
+            },
+            no_data_value=None,
+            no_data_color=None,
+            **(params.get("incident_colored") or {}),
+        )
+        .call()
+    )
+
+    del incident_columns
+
+    incident_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("incident_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=incident_colored, **(params.get("incident_located") or {}))
+        .call()
+    )
+
+    del incident_colored
+
+    incident_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("incident_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=incident_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": "incident_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
+            },
+            legend={
+                "title": "Wildlife incidents",
+                "label_column": "Incident",
+                "color_column": "incident_color",
+                "sort": "ascending",
+                "label_suffix": None,
+            },
+            zoom=False,
+            tooltip_columns=["Date", "Incident", "Species"],
+            **(params.get("incident_points") or {}),
+        )
+        .call()
+    )
+
+    del incident_located
+
+    incident_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("incident_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=incident_points,
+            **(params.get("incident_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del incident_points
+
+    draw_incident_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_incident_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=incident_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_incident_map") or {}),
+        )
+        .call()
+    )
+
+    del incident_map_layers
+
+    persist_incident_map = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_incident_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=draw_incident_map,
+            filename="wildlife_incidents_map.html",
+            **(params.get("persist_incident_map") or {}),
+        )
+        .call()
+    )
+
+    del draw_incident_map
+
+    incident_map_widget = (
+        task(create_map_widget_single_view)
+        .validate()
+        .set_task_instance_id("incident_map_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Wildlife Incident Map",
+            data=persist_incident_map,
+            **(params.get("incident_map_widget") or {}),
+        )
+        .call()
+    )
+
+    incident_map_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("incident_map_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_wildlife_urls,
+            html_path=persist_incident_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_wildlife_map_png") or {}),
+            **(params.get("incident_map_png") or {}),
         )
         .call()
     )
 
-    retrieve_elephant_events = (
+    del persist_incident_map
+
+    elephant_events = (
         task(filter_df)
         .validate()
-        .set_task_instance_id("retrieve_elephant_events")
+        .set_task_instance_id("elephant_events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1149,46 +1482,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="elephant_sighting_rep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_elephant_events") or {}),
+            values=None,
+            reset_index=True,
+            **(params.get("elephant_events") or {}),
         )
         .call()
     )
 
-    process_elephant_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_elephant_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_elephant_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_elephant_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_ele_events = (
+    elephant_normalized = (
         task(normalize_json_column)
         .validate()
-        .set_task_instance_id("normalize_ele_events")
+        .set_task_instance_id("elephant_normalized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1196,44 +1507,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=elephant_events,
             column="event_details",
-            df=process_elephant_evs,
             skip_if_not_exists=True,
             sort_columns=True,
-            **(params.get("normalize_ele_events") or {}),
+            **(params.get("elephant_normalized") or {}),
         )
         .call()
     )
 
-    drop_ele_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_ele_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_ele_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_ele_prefix") or {}),
-        )
-        .call()
-    )
+    del elephant_events
 
-    map_elephant_cols = (
+    elephant_fields_named = (
         task(map_columns)
         .validate()
-        .set_task_instance_id("map_elephant_cols")
+        .set_task_instance_id("elephant_fields_named")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1241,39 +1532,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            drop_columns=[
-                "index",
-                "time",
-                "event_type",
-                "event_category",
-                "reported_by",
-                "serial_number",
-                "event_type_display",
-                "Comments",
-            ],
+            df=elephant_normalized,
+            drop_columns=[],
             retain_columns=[],
-            rename_columns={
-                "Female": "female",
-                "Herd Demographic": "herd_composition",
-                "Herd size": "herd_size",
-                "Male": "male",
-                "Subadult": "sub_adult",
-                "< 1 year": "underayear",
-            },
-            df=drop_ele_prefix,
+            rename_columns={"event_details__Herd size": "event_details__herd_size"},
             raise_if_not_found=False,
-            **(params.get("map_elephant_cols") or {}),
+            duplicate_strategy="suffix",
+            **(params.get("elephant_fields_named") or {}),
         )
         .call()
     )
 
-    fill_undefined_eles = (
-        task(fill_missing_values)
+    del elephant_normalized
+
+    elephant_unpacked = (
+        task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("fill_undefined_eles")
+        .set_task_instance_id("elephant_unpacked")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1281,21 +1559,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=map_elephant_cols,
-            value="Undefined",
-            subset=["herd_composition"],
-            **(params.get("fill_undefined_eles") or {}),
+            df=elephant_fields_named,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("elephant_unpacked") or {}),
         )
         .call()
     )
 
-    fill_num_eles = (
-        task(fill_missing_values)
+    del elephant_fields_named
+
+    elephant_columns = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("fill_num_eles")
+        .set_task_instance_id("elephant_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1303,21 +1583,67 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fill_undefined_eles,
-            value=0,
-            subset=["underayear", "female", "male", "herd_size", "sub_adult"],
-            **(params.get("fill_num_eles") or {}),
+            df=elephant_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "herd_size",
+                "Herd Demographic",
+                "Male",
+                "Female",
+                "Subadult",
+                "< 1 year",
+            ],
+            rename_columns={
+                "time_date": "Date",
+                "Herd Demographic": "Herd Type",
+                "Male": "Males",
+                "Female": "Females",
+                "Subadult": "Subadults",
+                "< 1 year": "Under 1 Year",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("elephant_columns") or {}),
         )
         .call()
     )
 
-    convert_ele_num = (
+    del elephant_unpacked
+
+    elephant_typed = (
+        task(fill_na)
+        .validate()
+        .set_task_instance_id("elephant_typed")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=elephant_columns,
+            value="Unspecified",
+            columns=["Herd Type"],
+            **(params.get("elephant_typed") or {}),
+        )
+        .call()
+    )
+
+    del elephant_columns
+
+    elephant_counts = (
         task(convert_columns_to_int)
         .validate()
-        .set_task_instance_id("convert_ele_num")
+        .set_task_instance_id("elephant_counts")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1325,22 +1651,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fill_num_eles,
+            df=elephant_typed,
+            columns=["herd_size", "Males", "Females", "Subadults", "Under 1 Year"],
             errors="coerce",
             fill_value=0,
-            columns=["underayear", "female", "male", "herd_size", "sub_adult"],
-            **(params.get("convert_ele_num") or {}),
+            keep_missing=True,
+            **(params.get("elephant_counts") or {}),
         )
         .call()
     )
 
-    map_ele_herd = (
-        task(map_column_value)
+    elephant_banded = (
+        task(label_value_bands)
         .validate()
-        .set_task_instance_id("map_ele_herd")
+        .set_task_instance_id("elephant_banded")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1348,33 +1675,29 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=convert_ele_num,
-            col="herd_composition",
-            mapping={
-                "bachelor": "Bachelor",
-                "femalecalf": "Female + Calf",
-                "mixed": "Mixed",
-                "Undefined": "Unspecified",
-                "Unspecified": "Unspecified",
-                "Mixed": "Mixed",
-                "Female + Calf": "Female + Calf",
-                "Bachelor": "Bachelor",
-            },
-            new_col="herd_composition_mapped",
-            default="Undefined",
-            keep_unmapped=False,
-            **(params.get("map_ele_herd") or {}),
+            df=elephant_counts,
+            column="herd_size",
+            output_column="Herd Size",
+            bands=[
+                {"label": "1", "min": 1, "max": 1},
+                {"label": "2–5", "min": 2, "max": 5},
+                {"label": "6–10", "min": 6, "max": 10},
+                {"label": "11–20", "min": 11, "max": 20},
+                {"label": "21–50", "min": 21, "max": 50},
+                {"label": "51+", "min": 51},
+            ],
+            **(params.get("elephant_banded") or {}),
         )
         .call()
     )
 
-    positive_ele_values = (
-        task(filter_rows)
+    elephant_sized = (
+        task(filter_df)
         .validate()
-        .set_task_instance_id("positive_ele_values")
+        .set_task_instance_id("elephant_sized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1382,23 +1705,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=elephant_banded,
             column_name="herd_size",
             op="gt",
             value=0,
-            df=map_ele_herd,
+            values=None,
             reset_index=True,
-            **(params.get("positive_ele_values") or {}),
+            **(params.get("elephant_sized") or {}),
         )
         .call()
     )
 
-    apply_ele_bins = (
-        task(apply_classification)
+    del elephant_banded
+
+    elephant_herd_size_chart = (
+        task(draw_bar_chart_by_mode)
         .validate()
-        .set_task_instance_id("apply_ele_bins")
+        .set_task_instance_id("elephant_herd_size_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1406,55 +1732,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            df=positive_ele_values,
-            input_column_name="herd_size",
-            output_column_name="herd_size_bins",
-            label_options={"label_ranges": True, "label_decimals": 0},
-            classification_options={"scheme": "equal_interval", "k": 5},
-            **(params.get("apply_ele_bins") or {}),
-        )
-        .call()
-    )
-
-    order_ele_bins = (
-        task(order_categorical_by_number)
-        .validate()
-        .set_task_instance_id("order_ele_bins")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            df=apply_ele_bins,
-            columns=["herd_size_bins"],
-            errors="ignore",
-            **(params.get("order_ele_bins") or {}),
-        )
-        .call()
-    )
-
-    draw_ele_bins = (
-        task(draw_bar_chart_1)
-        .validate()
-        .set_task_instance_id("draw_ele_bins")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=order_ele_bins,
-            category="herd_size_bins",
+            dataframe=elephant_sized,
+            category="Herd Size",
             mode="grouped",
             y_axis=None,
             stack_column=None,
@@ -1467,42 +1748,34 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 {
                     "column": "id",
                     "agg_func": "count",
-                    "label": "Number of records",
-                    "show_label": False,
-                    "style": {
-                        "marker_color": "#6495ed",
-                        'textposition"': None,
-                        'texttemplate"': None,
-                    },
+                    "label": "Sightings",
+                    "show_label": True,
+                    "style": {"marker_color": "#6495ed"},
                 }
             ],
             overlay_opacity=0.6,
-            category_order=None,
+            orientation="v",
+            category_order=["1", "2–5", "6–10", "11–20", "21–50", "51+"],
             layout_style={
-                "bargap": 0.05,
-                "bargroupgap": 0.05,
-                "title": None,
-                "title_x": 0.01,
-                "title_y": 0.95,
+                "bargap": 0.25,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
                 "showlegend": False,
-                "font_size": 11,
-                "font_color": "#222222",
-                "plot_bgcolor": "#f5f5f5",
-                "xaxis": {"title": "Group size", "range": None},
-                "yaxis": {"title": "Number of records", "range": None},
+                "xaxis": {"title": "Herd size"},
+                "yaxis": {"title": "Sightings"},
             },
-            widget_id=None,
-            **(params.get("draw_ele_bins") or {}),
+            output_type="html",
+            **(params.get("elephant_herd_size_chart") or {}),
         )
         .call()
     )
 
-    persist_elephant_bar = (
+    persist_elephant_herd_size_chart = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_elephant_bar")
+        .set_task_instance_id("persist_elephant_herd_size_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1510,41 +1783,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_ele_bins,
-            filename="elephant_herd_size_bar_chart.html",
-            **(params.get("persist_elephant_bar") or {}),
+            text=elephant_herd_size_chart,
+            filename="elephant_herd_size_chart.html",
+            **(params.get("persist_elephant_herd_size_chart") or {}),
         )
         .call()
     )
 
-    ele_bar_widget = (
+    del elephant_herd_size_chart
+
+    elephant_herd_size_chart_widget = (
         task(create_plot_widget_single_view)
         .validate()
-        .set_task_instance_id("ele_bar_widget")
+        .set_task_instance_id("elephant_herd_size_chart_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Elephant Herd Size Distribution",
-            data=persist_elephant_bar,
-            **(params.get("ele_bar_widget") or {}),
+            title="Elephant Herd Sizes",
+            data=persist_elephant_herd_size_chart,
+            **(params.get("elephant_herd_size_chart_widget") or {}),
         )
         .call()
     )
 
-    convert_ele_bar_png = (
+    elephant_herd_size_chart_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_ele_bar_png")
+        .set_task_instance_id("elephant_herd_size_chart_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1552,26 +1827,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_elephant_bar,
+            html_path=persist_elephant_herd_size_chart,
             config={
+                "width": 1280,
+                "height": 720,
                 "full_page": False,
                 "device_scale_factor": 2.0,
-                "wait_for_timeout": 10,
+                "wait_for_timeout": 1,
+                "timeout": 0,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_ele_bar_png") or {}),
+            **(params.get("elephant_herd_size_chart_png") or {}),
         )
         .call()
     )
 
-    drop_null_eles = (
-        task(drop_null_geometry_1)
+    del persist_elephant_herd_size_chart
+
+    elephant_herds_located = (
+        task(drop_null_geometry)
         .validate()
-        .set_task_instance_id("drop_null_eles")
+        .set_task_instance_id("elephant_herds_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1579,20 +1859,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            gdf=order_ele_bins,
-            geometry_column="geometry",
-            **(params.get("drop_null_eles") or {}),
-        )
+        .with_tracing()
+        .partial(gdf=elephant_sized, **(params.get("elephant_herds_located") or {}))
         .call()
     )
 
-    eles_clustered_layer = (
+    del elephant_sized
+
+    elephant_herd_circles = (
         task(create_clustered_labeled_scatterplot_layer)
         .validate()
-        .set_task_instance_id("eles_clustered_layer")
+        .set_task_instance_id("elephant_herd_circles")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1600,56 +1878,51 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            data_url=None,
-            geodataframe=drop_null_eles,
+            geodataframe=elephant_herds_located,
             layer_style={
                 "get_value": "herd_size",
+                "get_radius": "herd_size",
                 "aggregate": True,
                 "cluster_padding": 1.0,
                 "cluster_max_radius": 40,
                 "get_fill_color": [100, 149, 237],
-                "get_line_color": [100, 149, 237],
-                "get_radius": "herd_size",
+                "get_line_color": [33, 33, 33, 220],
                 "get_line_width": 1,
                 "radius_units": "pixels",
-                "radius_scale": 1,
-                "radius_min_pixels": 0,
-                "radius_max_pixels": None,
                 "line_width_units": "pixels",
-                "line_width_scale": 1,
-                "line_width_min_pixels": 0,
-                "line_width_max_pixels": None,
                 "stroked": True,
                 "filled": True,
+                "pickable": False,
                 "text_style": {
                     "get_text_color": [255, 255, 255],
-                    "text_size": 15,
+                    "text_size": 14,
                     "scale_text_to_radius": True,
                     "size_units": "pixels",
-                    "font_family": "monospace",
-                    "font_weight": "normal",
-                    "outline_width": None,
-                    "outline_color": None,
+                    "font_family": "Helvetica, Arial, sans-serif",
+                    "font_weight": "bold",
                     "get_text_anchor": "middle",
                     "get_alignment_baseline": "center",
                 },
             },
             legend={
-                "title": "Herd Size",
-                "values": [{"label": "Herds", "color": "#6495ed"}],
+                "title": "Elephant herds",
+                "values": [{"label": "Herd size", "color": "#6495ed"}],
             },
-            **(params.get("eles_clustered_layer") or {}),
+            tooltip_columns=None,
+            **(params.get("elephant_herd_circles") or {}),
         )
         .call()
     )
 
-    combine_ele_herd = (
-        task(combine_deckgl_map_layers)
+    del elephant_herds_located
+
+    elephant_herd_size_map_layers = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_ele_herd")
+        .set_task_instance_id("elephant_herd_size_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1657,20 +1930,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=eles_clustered_layer,
-            **(params.get("combine_ele_herd") or {}),
+            grouped_layers=elephant_herd_circles,
+            **(params.get("elephant_herd_size_map_layers") or {}),
         )
         .call()
     )
 
-    draw_ele_bin_map = (
-        task(draw_map_2)
+    del elephant_herd_circles
+
+    draw_elephant_herd_size_map = (
+        task(draw_cluster_map)
         .validate()
-        .set_task_instance_id("draw_ele_bin_map")
+        .set_task_instance_id("draw_elephant_herd_size_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1678,25 +1953,27 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_ele_herd,
+            geo_layers=elephant_herd_size_map_layers,
             view_state=gdf_image_extent,
-            **(params.get("draw_ele_bin_map") or {}),
+            **(params.get("draw_elephant_herd_size_map") or {}),
         )
         .call()
     )
 
-    persist_ele_herd_urls = (
+    del elephant_herd_size_map_layers
+
+    persist_elephant_herd_size_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_ele_herd_urls")
+        .set_task_instance_id("persist_elephant_herd_size_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1704,41 +1981,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_ele_bin_map,
-            filename="elephant_herd_types_map.html",
-            **(params.get("persist_ele_herd_urls") or {}),
+            text=draw_elephant_herd_size_map,
+            filename="elephant_herd_size_map.html",
+            **(params.get("persist_elephant_herd_size_map") or {}),
         )
         .call()
     )
 
-    ele_herd_size_map_widget = (
+    del draw_elephant_herd_size_map
+
+    elephant_herd_size_map_widget = (
         task(create_map_widget_single_view)
         .validate()
-        .set_task_instance_id("ele_herd_size_map_widget")
+        .set_task_instance_id("elephant_herd_size_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Elephant Herd Size Map",
-            data=persist_ele_herd_urls,
-            **(params.get("ele_herd_size_map_widget") or {}),
+            data=persist_elephant_herd_size_map,
+            **(params.get("elephant_herd_size_map_widget") or {}),
         )
         .call()
     )
 
-    convert_ele_herd_size_png = (
+    elephant_herd_size_map_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_ele_herd_size_png")
+        .set_task_instance_id("elephant_herd_size_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1746,26 +2025,55 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_ele_herd_urls,
+            html_path=persist_elephant_herd_size_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_ele_herd_size_png") or {}),
+            **(params.get("elephant_herd_size_map_png") or {}),
         )
         .call()
     )
 
-    ele_herd_types = (
+    del persist_elephant_herd_size_map
+
+    elephant_typed_named = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("elephant_typed_named")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=elephant_counts,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"herd_size": "Herd Size"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("elephant_typed_named") or {}),
+        )
+        .call()
+    )
+
+    del elephant_counts
+
+    elephant_type_colored = (
         task(apply_color_map)
         .validate()
-        .set_task_instance_id("ele_herd_types")
+        .set_task_instance_id("elephant_type_colored")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1773,22 +2081,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=drop_null_eles,
-            input_column_name="herd_composition",
-            output_column_name="herd_composition_colors",
-            colormap="tab10",
-            **(params.get("ele_herd_types") or {}),
+            df=elephant_typed_named,
+            input_column_name="Herd Type",
+            output_column_name="herd_type_color",
+            colormap={
+                "Mixed": "#f28e2b",
+                "Bachelor": "#4fc3f7",
+                "Female + Calf": "#ff9da7",
+                "Unspecified": "#bab0ac",
+            },
+            no_data_value=None,
+            no_data_color=None,
+            **(params.get("elephant_type_colored") or {}),
         )
         .call()
     )
 
-    ele_herd_layer = (
-        task(create_scatterplot_layer_1)
+    del elephant_typed_named
+
+    elephant_herd_type_located = (
+        task(drop_null_geometry)
         .validate()
-        .set_task_instance_id("ele_herd_layer")
+        .set_task_instance_id("elephant_herd_type_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1796,34 +2113,63 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            gdf=elephant_type_colored,
+            **(params.get("elephant_herd_type_located") or {}),
+        )
+        .call()
+    )
+
+    del elephant_type_colored
+
+    elephant_herd_type_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("elephant_herd_type_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=elephant_herd_type_located,
+            data_url=None,
             layer_style={
-                "get_fill_color": "herd_composition_colors",
-                "get_line_color": "herd_composition_colors",
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_fill_color": "herd_type_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "Herd Types",
-                "label_column": "herd_composition",
-                "color_column": "herd_composition_colors",
+                "title": "Elephant herd types",
+                "label_column": "Herd Type",
+                "color_column": "herd_type_color",
                 "sort": "ascending",
                 "label_suffix": None,
             },
-            data_url=None,
-            geodataframe=ele_herd_types,
-            **(params.get("ele_herd_layer") or {}),
+            zoom=False,
+            tooltip_columns=["Date", "Herd Type", "Herd Size"],
+            **(params.get("elephant_herd_type_points") or {}),
         )
         .call()
     )
 
-    combine_ele_types = (
-        task(combine_deckgl_map_layers)
+    del elephant_herd_type_located
+
+    elephant_herd_type_map_layers = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_ele_types")
+        .set_task_instance_id("elephant_herd_type_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1831,20 +2177,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=ele_herd_layer,
-            **(params.get("combine_ele_types") or {}),
+            grouped_layers=elephant_herd_type_points,
+            **(params.get("elephant_herd_type_map_layers") or {}),
         )
         .call()
     )
 
-    draw_ele_herd_map = (
-        task(draw_map_2)
+    del elephant_herd_type_points
+
+    draw_elephant_herd_type_map = (
+        task(draw_map)
         .validate()
-        .set_task_instance_id("draw_ele_herd_map")
+        .set_task_instance_id("draw_elephant_herd_type_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1852,25 +2200,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_ele_types,
+            geo_layers=elephant_herd_type_map_layers,
             view_state=gdf_image_extent,
-            **(params.get("draw_ele_herd_map") or {}),
+            **(params.get("draw_elephant_herd_type_map") or {}),
         )
         .call()
     )
 
-    persist_elephant_urls = (
+    del elephant_herd_type_map_layers
+
+    persist_elephant_herd_type_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_elephant_urls")
+        .set_task_instance_id("persist_elephant_herd_type_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1878,41 +2229,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_ele_herd_map,
-            filename="elephant_sightings_events.html",
-            **(params.get("persist_elephant_urls") or {}),
+            text=draw_elephant_herd_type_map,
+            filename="elephant_herd_type_map.html",
+            **(params.get("persist_elephant_herd_type_map") or {}),
         )
         .call()
     )
 
-    ele_herd_comp_map_widget = (
+    del draw_elephant_herd_type_map
+
+    elephant_herd_type_map_widget = (
         task(create_map_widget_single_view)
         .validate()
-        .set_task_instance_id("ele_herd_comp_map_widget")
+        .set_task_instance_id("elephant_herd_type_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Elephant Herd Composition Map",
-            data=persist_elephant_urls,
-            **(params.get("ele_herd_comp_map_widget") or {}),
+            title="Elephant Herd Type Map",
+            data=persist_elephant_herd_type_map,
+            **(params.get("elephant_herd_type_map_widget") or {}),
         )
         .call()
     )
 
-    convert_ele_herd_comp_png = (
+    elephant_herd_type_map_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_ele_herd_comp_png")
+        .set_task_instance_id("elephant_herd_type_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1920,26 +2273,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_elephant_urls,
+            html_path=persist_elephant_herd_type_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_ele_herd_comp_png") or {}),
+            **(params.get("elephant_herd_type_map_png") or {}),
         )
         .call()
     )
 
-    retrieve_buffalo_events = (
-        task(filter_df)
+    del persist_elephant_herd_type_map
+
+    elephant_sizes = (
+        task(convert_column_values_to_numeric)
         .validate()
-        .set_task_instance_id("retrieve_buffalo_events")
+        .set_task_instance_id("elephant_sizes")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1947,46 +2302,234 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=elephant_typed,
+            columns=["herd_size"],
+            **(params.get("elephant_sizes") or {}),
+        )
+        .call()
+    )
+
+    del elephant_typed
+
+    elephant_by_type_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("elephant_by_type_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=elephant_sizes,
+            groupby_cols=["Herd Type"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Average Herd Size",
+                    "aggregator": "mean",
+                    "column": "herd_size",
+                    "decimal_places": 1,
+                },
+            ],
+            reset_index=True,
+            **(params.get("elephant_by_type_raw") or {}),
+        )
+        .call()
+    )
+
+    del elephant_sizes
+
+    elephant_by_type = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("elephant_by_type")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=elephant_by_type_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("elephant_by_type") or {}),
+        )
+        .call()
+    )
+
+    del elephant_by_type_raw
+
+    elephant_by_type_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("elephant_by_type_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=elephant_by_type,
+            column="Herd Type",
+            **(params.get("elephant_by_type_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_elephant_by_type = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_elephant_by_type")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=elephant_by_type_csv,
+            filename="elephant_sightings_per_herd_type",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_elephant_by_type") or {}),
+        )
+        .call()
+    )
+
+    del elephant_by_type_csv
+
+    elephant_by_type_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("elephant_by_type_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=elephant_by_type,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("elephant_by_type_table_html") or {}),
+        )
+        .call()
+    )
+
+    del elephant_by_type
+
+    elephant_by_type_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("elephant_by_type_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=elephant_by_type_table_html,
+            filename="elephant_sightings_per_herd_type.html",
+            **(params.get("elephant_by_type_table_url") or {}),
+        )
+        .call()
+    )
+
+    del elephant_by_type_table_html
+
+    elephant_by_type_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("elephant_by_type_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Elephant Sightings per Herd Type",
+            data=elephant_by_type_table_url,
+            **(params.get("elephant_by_type_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del elephant_by_type_table_url
+
+    buffalo_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("buffalo_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="buffalo_sighting_rep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_buffalo_events") or {}),
+            values=None,
+            reset_index=True,
+            **(params.get("buffalo_events") or {}),
         )
         .call()
     )
 
-    process_buffalo_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_buffalo_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_buffalo_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_buffalo_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_buff_events = (
+    buffalo_normalized = (
         task(normalize_json_column)
         .validate()
-        .set_task_instance_id("normalize_buff_events")
+        .set_task_instance_id("buffalo_normalized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1994,44 +2537,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=buffalo_events,
             column="event_details",
-            df=process_buffalo_evs,
             skip_if_not_exists=True,
             sort_columns=True,
-            **(params.get("normalize_buff_events") or {}),
+            **(params.get("buffalo_normalized") or {}),
         )
         .call()
     )
 
-    drop_buff_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_buff_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_buff_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_buff_prefix") or {}),
-        )
-        .call()
-    )
+    del buffalo_events
 
-    map_buffalo_cols = (
+    buffalo_fields_named = (
         task(map_columns)
         .validate()
-        .set_task_instance_id("map_buffalo_cols")
+        .set_task_instance_id("buffalo_fields_named")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2039,35 +2562,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            drop_columns=[
-                "index",
-                "time",
-                "event_type",
-                "event_category",
-                "reported_by",
-                "serial_number",
-                "event_type_display",
-                "Comment",
-            ],
+            df=buffalo_normalized,
+            drop_columns=[],
             retain_columns=[],
-            rename_columns={
-                "Herd Demographic": "herd_composition",
-                "Herd Size": "herd_size",
-            },
-            df=drop_buff_prefix,
+            rename_columns={"event_details__Herd Size": "event_details__herd_size"},
             raise_if_not_found=False,
-            **(params.get("map_buffalo_cols") or {}),
+            duplicate_strategy="suffix",
+            **(params.get("buffalo_fields_named") or {}),
         )
         .call()
     )
 
-    fill_undefined_buff = (
-        task(fill_missing_values)
+    del buffalo_normalized
+
+    buffalo_unpacked = (
+        task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("fill_undefined_buff")
+        .set_task_instance_id("buffalo_unpacked")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2075,21 +2589,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=map_buffalo_cols,
-            value="Undefined",
-            subset=["herd_composition"],
-            **(params.get("fill_undefined_buff") or {}),
+            df=buffalo_fields_named,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("buffalo_unpacked") or {}),
         )
         .call()
     )
 
-    fill_num_buff = (
-        task(fill_missing_values)
+    del buffalo_fields_named
+
+    buffalo_columns = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("fill_num_buff")
+        .set_task_instance_id("buffalo_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2097,21 +2613,56 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fill_undefined_buff,
-            value=0,
-            subset=["herd_size"],
-            **(params.get("fill_num_buff") or {}),
+            df=buffalo_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "herd_size",
+                "Herd Demographic",
+            ],
+            rename_columns={"time_date": "Date", "Herd Demographic": "Herd Type"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("buffalo_columns") or {}),
         )
         .call()
     )
 
-    convert_buff_num = (
+    del buffalo_unpacked
+
+    buffalo_typed = (
+        task(fill_na)
+        .validate()
+        .set_task_instance_id("buffalo_typed")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=buffalo_columns,
+            value="Unspecified",
+            columns=["Herd Type"],
+            **(params.get("buffalo_typed") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_columns
+
+    buffalo_counts = (
         task(convert_columns_to_int)
         .validate()
-        .set_task_instance_id("convert_buff_num")
+        .set_task_instance_id("buffalo_counts")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2119,22 +2670,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fill_num_buff,
+            df=buffalo_typed,
+            columns=["herd_size"],
             errors="coerce",
             fill_value=0,
-            columns=["herd_size"],
-            **(params.get("convert_buff_num") or {}),
+            keep_missing=True,
+            **(params.get("buffalo_counts") or {}),
         )
         .call()
     )
 
-    map_buff_herd = (
-        task(map_column_value)
+    buffalo_banded = (
+        task(label_value_bands)
         .validate()
-        .set_task_instance_id("map_buff_herd")
+        .set_task_instance_id("buffalo_banded")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2142,33 +2694,29 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=convert_buff_num,
-            col="herd_composition",
-            mapping={
-                "bachelor": "Bachelor",
-                "femalecalf": "Female + Calf",
-                "mixed": "Mixed",
-                "Undefined": "Unspecified",
-                "Unspecified": "Unspecified",
-                "Mixed": "Mixed",
-                "Female + Calf": "Female + Calf",
-                "Bachelor": "Bachelor",
-            },
-            new_col="herd_composition_mapped",
-            default="Undefined",
-            keep_unmapped=False,
-            **(params.get("map_buff_herd") or {}),
+            df=buffalo_counts,
+            column="herd_size",
+            output_column="Herd Size",
+            bands=[
+                {"label": "1", "min": 1, "max": 1},
+                {"label": "2–10", "min": 2, "max": 10},
+                {"label": "11–50", "min": 11, "max": 50},
+                {"label": "51–200", "min": 51, "max": 200},
+                {"label": "201–500", "min": 201, "max": 500},
+                {"label": "501+", "min": 501},
+            ],
+            **(params.get("buffalo_banded") or {}),
         )
         .call()
     )
 
-    positive_buff_values = (
-        task(filter_rows)
+    buffalo_sized = (
+        task(filter_df)
         .validate()
-        .set_task_instance_id("positive_buff_values")
+        .set_task_instance_id("buffalo_sized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2176,23 +2724,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=buffalo_banded,
             column_name="herd_size",
             op="gt",
             value=0,
-            df=map_buff_herd,
+            values=None,
             reset_index=True,
-            **(params.get("positive_buff_values") or {}),
+            **(params.get("buffalo_sized") or {}),
         )
         .call()
     )
 
-    apply_buff_bins = (
-        task(apply_classification)
+    del buffalo_banded
+
+    buffalo_herd_size_chart = (
+        task(draw_bar_chart_by_mode)
         .validate()
-        .set_task_instance_id("apply_buff_bins")
+        .set_task_instance_id("buffalo_herd_size_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2200,55 +2751,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            df=positive_buff_values,
-            input_column_name="herd_size",
-            output_column_name="herd_size_bins",
-            label_options={"label_ranges": True, "label_decimals": 0},
-            classification_options={"scheme": "equal_interval", "k": 5},
-            **(params.get("apply_buff_bins") or {}),
-        )
-        .call()
-    )
-
-    order_buff_bins = (
-        task(order_categorical_by_number)
-        .validate()
-        .set_task_instance_id("order_buff_bins")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            df=apply_buff_bins,
-            columns=["herd_size_bins"],
-            errors="ignore",
-            **(params.get("order_buff_bins") or {}),
-        )
-        .call()
-    )
-
-    draw_buff_bins = (
-        task(draw_bar_chart_1)
-        .validate()
-        .set_task_instance_id("draw_buff_bins")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=order_buff_bins,
-            category="herd_size_bins",
+            dataframe=buffalo_sized,
+            category="Herd Size",
             mode="grouped",
             y_axis=None,
             stack_column=None,
@@ -2261,42 +2767,34 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 {
                     "column": "id",
                     "agg_func": "count",
-                    "label": "Number of records",
-                    "show_label": False,
-                    "style": {
-                        "marker_color": "#6495ed",
-                        'textposition"': None,
-                        'texttemplate"': None,
-                    },
+                    "label": "Sightings",
+                    "show_label": True,
+                    "style": {"marker_color": "#e15759"},
                 }
             ],
             overlay_opacity=0.6,
-            category_order=None,
+            orientation="v",
+            category_order=["1", "2–10", "11–50", "51–200", "201–500", "501+"],
             layout_style={
-                "bargap": 0.05,
-                "bargroupgap": 0.05,
-                "title": None,
-                "title_x": 0.01,
-                "title_y": 0.95,
+                "bargap": 0.25,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
                 "showlegend": False,
-                "font_size": 11,
-                "font_color": "#222222",
-                "plot_bgcolor": "#f5f5f5",
-                "xaxis": {"title": "Group size", "range": None},
-                "yaxis": {"title": "Number of records", "range": None},
+                "xaxis": {"title": "Herd size"},
+                "yaxis": {"title": "Sightings"},
             },
-            widget_id=None,
-            **(params.get("draw_buff_bins") or {}),
+            output_type="html",
+            **(params.get("buffalo_herd_size_chart") or {}),
         )
         .call()
     )
 
-    persist_buffalo_bar = (
+    persist_buffalo_herd_size_chart = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_buffalo_bar")
+        .set_task_instance_id("persist_buffalo_herd_size_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2304,41 +2802,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_buff_bins,
-            filename="buffalo_herd_size_bar_chart.html",
-            **(params.get("persist_buffalo_bar") or {}),
+            text=buffalo_herd_size_chart,
+            filename="buffalo_herd_size_chart.html",
+            **(params.get("persist_buffalo_herd_size_chart") or {}),
         )
         .call()
     )
 
-    buff_bar_widget = (
+    del buffalo_herd_size_chart
+
+    buffalo_herd_size_chart_widget = (
         task(create_plot_widget_single_view)
         .validate()
-        .set_task_instance_id("buff_bar_widget")
+        .set_task_instance_id("buffalo_herd_size_chart_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Buffalo Herd Size Distribution",
-            data=persist_buffalo_bar,
-            **(params.get("buff_bar_widget") or {}),
+            title="Buffalo Herd Sizes",
+            data=persist_buffalo_herd_size_chart,
+            **(params.get("buffalo_herd_size_chart_widget") or {}),
         )
         .call()
     )
 
-    convert_buff_bar_png = (
+    buffalo_herd_size_chart_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_buff_bar_png")
+        .set_task_instance_id("buffalo_herd_size_chart_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2346,26 +2846,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_buffalo_bar,
+            html_path=persist_buffalo_herd_size_chart,
             config={
+                "width": 1280,
+                "height": 720,
                 "full_page": False,
                 "device_scale_factor": 2.0,
-                "wait_for_timeout": 10,
+                "wait_for_timeout": 1,
+                "timeout": 0,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_buff_bar_png") or {}),
+            **(params.get("buffalo_herd_size_chart_png") or {}),
         )
         .call()
     )
 
-    drop_null_buff = (
-        task(drop_null_geometry_1)
+    del persist_buffalo_herd_size_chart
+
+    buffalo_herds_located = (
+        task(drop_null_geometry)
         .validate()
-        .set_task_instance_id("drop_null_buff")
+        .set_task_instance_id("buffalo_herds_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2373,20 +2878,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            gdf=order_buff_bins,
-            geometry_column="geometry",
-            **(params.get("drop_null_buff") or {}),
-        )
+        .with_tracing()
+        .partial(gdf=buffalo_sized, **(params.get("buffalo_herds_located") or {}))
         .call()
     )
 
-    buff_clustered_layer = (
+    del buffalo_sized
+
+    buffalo_herd_circles = (
         task(create_clustered_labeled_scatterplot_layer)
         .validate()
-        .set_task_instance_id("buff_clustered_layer")
+        .set_task_instance_id("buffalo_herd_circles")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2394,56 +2897,51 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            data_url=None,
-            geodataframe=drop_null_buff,
+            geodataframe=buffalo_herds_located,
             layer_style={
                 "get_value": "herd_size",
+                "get_radius": "herd_size",
                 "aggregate": True,
                 "cluster_padding": 1.0,
                 "cluster_max_radius": 40,
-                "get_fill_color": [100, 149, 237],
-                "get_line_color": [100, 149, 237],
-                "get_radius": "herd_size",
+                "get_fill_color": [225, 87, 89],
+                "get_line_color": [33, 33, 33, 220],
                 "get_line_width": 1,
                 "radius_units": "pixels",
-                "radius_scale": 1,
-                "radius_min_pixels": 0,
-                "radius_max_pixels": None,
                 "line_width_units": "pixels",
-                "line_width_scale": 1,
-                "line_width_min_pixels": 0,
-                "line_width_max_pixels": None,
                 "stroked": True,
                 "filled": True,
+                "pickable": False,
                 "text_style": {
                     "get_text_color": [255, 255, 255],
-                    "text_size": 15,
+                    "text_size": 14,
                     "scale_text_to_radius": True,
                     "size_units": "pixels",
-                    "font_family": "monospace",
-                    "font_weight": "normal",
-                    "outline_width": None,
-                    "outline_color": None,
+                    "font_family": "Helvetica, Arial, sans-serif",
+                    "font_weight": "bold",
                     "get_text_anchor": "middle",
                     "get_alignment_baseline": "center",
                 },
             },
             legend={
-                "title": "Herd Size",
-                "values": [{"label": "Herds", "color": "#6699ff"}],
+                "title": "Buffalo herds",
+                "values": [{"label": "Herd size", "color": "#e15759"}],
             },
-            **(params.get("buff_clustered_layer") or {}),
+            tooltip_columns=None,
+            **(params.get("buffalo_herd_circles") or {}),
         )
         .call()
     )
 
-    combine_buff_herd = (
-        task(combine_deckgl_map_layers)
+    del buffalo_herds_located
+
+    buffalo_herd_size_map_layers = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_buff_herd")
+        .set_task_instance_id("buffalo_herd_size_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2451,20 +2949,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=buff_clustered_layer,
-            **(params.get("combine_buff_herd") or {}),
+            grouped_layers=buffalo_herd_circles,
+            **(params.get("buffalo_herd_size_map_layers") or {}),
         )
         .call()
     )
 
-    draw_buff_bin_map = (
-        task(draw_map_2)
+    del buffalo_herd_circles
+
+    draw_buffalo_herd_size_map = (
+        task(draw_cluster_map)
         .validate()
-        .set_task_instance_id("draw_buff_bin_map")
+        .set_task_instance_id("draw_buffalo_herd_size_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2472,25 +2972,27 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_buff_herd,
+            geo_layers=buffalo_herd_size_map_layers,
             view_state=gdf_image_extent,
-            **(params.get("draw_buff_bin_map") or {}),
+            **(params.get("draw_buffalo_herd_size_map") or {}),
         )
         .call()
     )
 
-    persist_buff_herd_urls = (
+    del buffalo_herd_size_map_layers
+
+    persist_buffalo_herd_size_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_buff_herd_urls")
+        .set_task_instance_id("persist_buffalo_herd_size_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2498,41 +3000,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_buff_bin_map,
-            filename="buffalo_herd_types_map.html",
-            **(params.get("persist_buff_herd_urls") or {}),
+            text=draw_buffalo_herd_size_map,
+            filename="buffalo_herd_size_map.html",
+            **(params.get("persist_buffalo_herd_size_map") or {}),
         )
         .call()
     )
 
-    buff_herd_size_map_widget = (
+    del draw_buffalo_herd_size_map
+
+    buffalo_herd_size_map_widget = (
         task(create_map_widget_single_view)
         .validate()
-        .set_task_instance_id("buff_herd_size_map_widget")
+        .set_task_instance_id("buffalo_herd_size_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Buffalo Herd Size Map",
-            data=persist_buff_herd_urls,
-            **(params.get("buff_herd_size_map_widget") or {}),
+            data=persist_buffalo_herd_size_map,
+            **(params.get("buffalo_herd_size_map_widget") or {}),
         )
         .call()
     )
 
-    convert_buff_herd_size_png = (
+    buffalo_herd_size_map_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_buff_herd_size_png")
+        .set_task_instance_id("buffalo_herd_size_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2540,26 +3044,55 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_buff_herd_urls,
+            html_path=persist_buffalo_herd_size_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_buff_herd_size_png") or {}),
+            **(params.get("buffalo_herd_size_map_png") or {}),
         )
         .call()
     )
 
-    buff_herd_types = (
+    del persist_buffalo_herd_size_map
+
+    buffalo_typed_named = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("buffalo_typed_named")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=buffalo_counts,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"herd_size": "Herd Size"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("buffalo_typed_named") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_counts
+
+    buffalo_type_colored = (
         task(apply_color_map)
         .validate()
-        .set_task_instance_id("buff_herd_types")
+        .set_task_instance_id("buffalo_type_colored")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2567,22 +3100,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=drop_null_buff,
-            input_column_name="herd_composition",
-            output_column_name="herd_composition_colors",
-            colormap="tab10",
-            **(params.get("buff_herd_types") or {}),
+            df=buffalo_typed_named,
+            input_column_name="Herd Type",
+            output_column_name="herd_type_color",
+            colormap={
+                "Mixed": "#f28e2b",
+                "Bachelor": "#4fc3f7",
+                "Female + Calf": "#ff9da7",
+                "Unspecified": "#bab0ac",
+            },
+            no_data_value=None,
+            no_data_color=None,
+            **(params.get("buffalo_type_colored") or {}),
         )
         .call()
     )
 
-    buff_herd_layer = (
-        task(create_scatterplot_layer_1)
+    del buffalo_typed_named
+
+    buffalo_herd_type_located = (
+        task(drop_null_geometry)
         .validate()
-        .set_task_instance_id("buff_herd_layer")
+        .set_task_instance_id("buffalo_herd_type_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2590,34 +3132,62 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            gdf=buffalo_type_colored, **(params.get("buffalo_herd_type_located") or {})
+        )
+        .call()
+    )
+
+    del buffalo_type_colored
+
+    buffalo_herd_type_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("buffalo_herd_type_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=buffalo_herd_type_located,
+            data_url=None,
             layer_style={
-                "get_fill_color": "herd_composition_colors",
-                "get_line_color": "herd_composition_colors",
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_fill_color": "herd_type_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "Herd Types",
-                "label_column": "herd_composition",
-                "color_column": "herd_composition_colors",
+                "title": "Buffalo herd types",
+                "label_column": "Herd Type",
+                "color_column": "herd_type_color",
                 "sort": "ascending",
                 "label_suffix": None,
             },
-            data_url=None,
-            geodataframe=buff_herd_types,
-            **(params.get("buff_herd_layer") or {}),
+            zoom=False,
+            tooltip_columns=["Date", "Herd Type", "Herd Size"],
+            **(params.get("buffalo_herd_type_points") or {}),
         )
         .call()
     )
 
-    combine_buff_types = (
-        task(combine_deckgl_map_layers)
+    del buffalo_herd_type_located
+
+    buffalo_herd_type_map_layers = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_buff_types")
+        .set_task_instance_id("buffalo_herd_type_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2625,20 +3195,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=buff_herd_layer,
-            **(params.get("combine_buff_types") or {}),
+            grouped_layers=buffalo_herd_type_points,
+            **(params.get("buffalo_herd_type_map_layers") or {}),
         )
         .call()
     )
 
-    draw_buff_herd_map = (
-        task(draw_map_2)
+    del buffalo_herd_type_points
+
+    draw_buffalo_herd_type_map = (
+        task(draw_map)
         .validate()
-        .set_task_instance_id("draw_buff_herd_map")
+        .set_task_instance_id("draw_buffalo_herd_type_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2646,25 +3218,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_buff_types,
+            geo_layers=buffalo_herd_type_map_layers,
             view_state=gdf_image_extent,
-            **(params.get("draw_buff_herd_map") or {}),
+            **(params.get("draw_buffalo_herd_type_map") or {}),
         )
         .call()
     )
 
-    persist_buffalo_urls = (
+    del buffalo_herd_type_map_layers
+
+    persist_buffalo_herd_type_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_buffalo_urls")
+        .set_task_instance_id("persist_buffalo_herd_type_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2672,41 +3247,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_buff_herd_map,
-            filename="buffalo_sightings_events.html",
-            **(params.get("persist_buffalo_urls") or {}),
+            text=draw_buffalo_herd_type_map,
+            filename="buffalo_herd_type_map.html",
+            **(params.get("persist_buffalo_herd_type_map") or {}),
         )
         .call()
     )
 
-    buff_herd_comp_map_widget = (
+    del draw_buffalo_herd_type_map
+
+    buffalo_herd_type_map_widget = (
         task(create_map_widget_single_view)
         .validate()
-        .set_task_instance_id("buff_herd_comp_map_widget")
+        .set_task_instance_id("buffalo_herd_type_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Buffalo Herd Composition Map",
-            data=persist_buffalo_urls,
-            **(params.get("buff_herd_comp_map_widget") or {}),
+            title="Buffalo Herd Type Map",
+            data=persist_buffalo_herd_type_map,
+            **(params.get("buffalo_herd_type_map_widget") or {}),
         )
         .call()
     )
 
-    convert_buff_herd_comp_png = (
+    buffalo_herd_type_map_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_buff_herd_comp_png")
+        .set_task_instance_id("buffalo_herd_type_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2714,26 +3291,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_buffalo_urls,
+            html_path=persist_buffalo_herd_type_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_buff_herd_comp_png") or {}),
+            **(params.get("buffalo_herd_type_map_png") or {}),
         )
         .call()
     )
 
-    retrieve_lion_events = (
-        task(filter_df)
+    del persist_buffalo_herd_type_map
+
+    buffalo_sizes = (
+        task(convert_column_values_to_numeric)
         .validate()
-        .set_task_instance_id("retrieve_lion_events")
+        .set_task_instance_id("buffalo_sizes")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2741,46 +3320,234 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=buffalo_typed,
+            columns=["herd_size"],
+            **(params.get("buffalo_sizes") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_typed
+
+    buffalo_by_type_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=buffalo_sizes,
+            groupby_cols=["Herd Type"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Average Herd Size",
+                    "aggregator": "mean",
+                    "column": "herd_size",
+                    "decimal_places": 1,
+                },
+            ],
+            reset_index=True,
+            **(params.get("buffalo_by_type_raw") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_sizes
+
+    buffalo_by_type = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("buffalo_by_type")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=buffalo_by_type_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("buffalo_by_type") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_by_type_raw
+
+    buffalo_by_type_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=buffalo_by_type,
+            column="Herd Type",
+            **(params.get("buffalo_by_type_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_buffalo_by_type = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_buffalo_by_type")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=buffalo_by_type_csv,
+            filename="buffalo_sightings_per_herd_type",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_buffalo_by_type") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_by_type_csv
+
+    buffalo_by_type_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=buffalo_by_type,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("buffalo_by_type_table_html") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_by_type
+
+    buffalo_by_type_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=buffalo_by_type_table_html,
+            filename="buffalo_sightings_per_herd_type.html",
+            **(params.get("buffalo_by_type_table_url") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_by_type_table_html
+
+    buffalo_by_type_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Buffalo Sightings per Herd Type",
+            data=buffalo_by_type_table_url,
+            **(params.get("buffalo_by_type_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_by_type_table_url
+
+    lion_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("lion_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="lion_sighting_rep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_lion_events") or {}),
+            values=None,
+            reset_index=True,
+            **(params.get("lion_events") or {}),
         )
         .call()
     )
 
-    process_lion_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_lion_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_lion_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_lion_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_lion_events = (
+    lion_normalized = (
         task(normalize_json_column)
         .validate()
-        .set_task_instance_id("normalize_lion_events")
+        .set_task_instance_id("lion_normalized")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2788,22 +3555,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=lion_events,
             column="event_details",
-            df=process_lion_evs,
             skip_if_not_exists=True,
             sort_columns=True,
-            **(params.get("normalize_lion_events") or {}),
+            **(params.get("lion_normalized") or {}),
         )
         .call()
     )
 
-    drop_lion_prefix = (
+    del lion_events
+
+    lion_unpacked = (
         task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("drop_lion_prefix")
+        .set_task_instance_id("lion_unpacked")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2811,21 +3580,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=normalize_lion_events,
+            df=lion_normalized,
             prefix="event_details__",
             duplicate_strategy="keep_original",
-            **(params.get("drop_lion_prefix") or {}),
+            **(params.get("lion_unpacked") or {}),
         )
         .call()
     )
 
-    map_lion_cols = (
+    del lion_normalized
+
+    lion_columns = (
         task(map_columns)
         .validate()
-        .set_task_instance_id("map_lion_cols")
+        .set_task_instance_id("lion_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2833,40 +3604,33 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            drop_columns=[
-                "index",
-                "time",
-                "event_type",
-                "event_category",
-                "reported_by",
-                "serial_number",
-                "event_type_display",
-                "Comment",
+            df=lion_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "Pride",
+                "Group Size",
                 "Behavior",
             ],
-            retain_columns=[],
-            rename_columns={
-                "Female": "female",
-                "Male": "male",
-                "Group Size": "group_size",
-                "Individuals Present": "individuals_present",
-                "Pride": "pride",
-                "Young": "young",
-            },
-            df=drop_lion_prefix,
+            rename_columns={"time_date": "Date", "Pride": "Pride"},
             raise_if_not_found=False,
-            **(params.get("map_lion_cols") or {}),
+            duplicate_strategy="suffix",
+            **(params.get("lion_columns") or {}),
         )
         .call()
     )
 
-    fill_undefined_lion = (
-        task(fill_missing_values)
+    del lion_unpacked
+
+    lion_known = (
+        task(fill_na)
         .validate()
-        .set_task_instance_id("fill_undefined_lion")
+        .set_task_instance_id("lion_known")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2874,21 +3638,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=map_lion_cols,
-            value="Undefined",
-            subset=["pride"],
-            **(params.get("fill_undefined_lion") or {}),
+            df=lion_columns,
+            value="Unknown",
+            columns=["Pride"],
+            **(params.get("lion_known") or {}),
         )
         .call()
     )
 
-    map_lion_pride = (
-        task(map_column_value)
+    del lion_columns
+
+    lion_known_other = (
+        task(replace_column_values)
         .validate()
-        .set_task_instance_id("map_lion_pride")
+        .set_task_instance_id("lion_known_other")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2896,28 +3662,74 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fill_undefined_lion,
-            col="pride",
-            mapping={
-                "Undefined": "Undefined",
-                "Other (specify in comments)": "Undefined",
-                "Unknown": "Undefined",
-            },
-            new_col="mapped_pride",
-            default="Undefined",
-            keep_unmapped=True,
-            **(params.get("map_lion_pride") or {}),
+            df=lion_known,
+            columns=["Pride"],
+            value_map={"Other (specify in comments)": "Unknown", "": "Unknown"},
+            inplace=False,
+            errors="ignore",
+            **(params.get("lion_known_other") or {}),
         )
         .call()
     )
 
-    apply_lion_colormap = (
+    del lion_known
+
+    lion_counts = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("lion_counts")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=lion_known_other,
+            columns=["Group Size"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("lion_counts") or {}),
+        )
+        .call()
+    )
+
+    lion_pride_sorted = (
+        task(sort_values)
+        .validate()
+        .set_task_instance_id("lion_pride_sorted")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=lion_counts,
+            column_name="Pride",
+            ascending=True,
+            na_position="last",
+            **(params.get("lion_pride_sorted") or {}),
+        )
+        .call()
+    )
+
+    del lion_counts
+
+    lion_pride_colored = (
         task(apply_color_map)
         .validate()
-        .set_task_instance_id("apply_lion_colormap")
+        .set_task_instance_id("lion_pride_colored")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2925,22 +3737,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            input_column_name="mapped_pride",
-            output_column_name="colors",
-            colormap="tab10",
-            df=map_lion_pride,
-            **(params.get("apply_lion_colormap") or {}),
+            df=lion_pride_sorted,
+            input_column_name="Pride",
+            output_column_name="pride_color",
+            colormap="tab20",
+            no_data_value="Unknown",
+            no_data_color="#bab0ac",
+            **(params.get("lion_pride_colored") or {}),
         )
         .call()
     )
 
-    drop_null_lion = (
-        task(drop_null_geometry_1)
+    del lion_pride_sorted
+
+    lion_located = (
+        task(drop_null_geometry)
         .validate()
-        .set_task_instance_id("drop_null_lion")
+        .set_task_instance_id("lion_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2948,20 +3764,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            gdf=apply_lion_colormap,
-            geometry_column="geometry",
-            **(params.get("drop_null_lion") or {}),
-        )
+        .with_tracing()
+        .partial(gdf=lion_pride_colored, **(params.get("lion_located") or {}))
         .call()
     )
 
-    generate_lion_layer = (
-        task(create_scatterplot_layer_1)
+    del lion_pride_colored
+
+    lion_points = (
+        task(create_scatterplot_layer)
         .validate()
-        .set_task_instance_id("generate_lion_layer")
+        .set_task_instance_id("lion_points")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2969,33 +3783,41 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            geodataframe=lion_located,
             data_url=None,
             layer_style={
-                "get_fill_color": "colors",
-                "get_line_color": "colors",
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_fill_color": "pride_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "pride",
-                "label_column": "mapped_pride",
-                "color_column": "colors",
+                "title": "Pride",
+                "label_column": "Pride",
+                "color_column": "pride_color",
                 "sort": "ascending",
+                "label_suffix": None,
             },
-            geodataframe=drop_null_lion,
-            **(params.get("generate_lion_layer") or {}),
+            zoom=False,
+            tooltip_columns=["Date", "Pride", "Group Size", "Behavior"],
+            **(params.get("lion_points") or {}),
         )
         .call()
     )
 
-    combine_custom_lion = (
-        task(combine_deckgl_map_layers)
+    del lion_located
+
+    lion_map_layers = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_custom_lion")
+        .set_task_instance_id("lion_map_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -3003,20 +3825,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_lion_layer,
-            **(params.get("combine_custom_lion") or {}),
+            grouped_layers=lion_points,
+            **(params.get("lion_map_layers") or {}),
         )
         .call()
     )
 
+    del lion_points
+
     draw_lion_map = (
-        task(draw_map_2)
+        task(draw_map)
         .validate()
         .set_task_instance_id("draw_lion_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -3024,25 +3848,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_lion,
+            geo_layers=lion_map_layers,
             view_state=gdf_image_extent,
             **(params.get("draw_lion_map") or {}),
         )
         .call()
     )
 
-    persist_lion_urls = (
+    del lion_map_layers
+
+    persist_lion_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("persist_lion_urls")
+        .set_task_instance_id("persist_lion_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -3050,41 +3877,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=draw_lion_map,
-            filename="lion_pride_sightings_map.html",
-            **(params.get("persist_lion_urls") or {}),
+            filename="lion_sightings_map.html",
+            **(params.get("persist_lion_map") or {}),
         )
         .call()
     )
+
+    del draw_lion_map
 
     lion_map_widget = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("lion_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Lion Sightings Map",
-            data=persist_lion_urls,
+            data=persist_lion_map,
             **(params.get("lion_map_widget") or {}),
         )
         .call()
     )
 
-    convert_lion_map_png = (
+    lion_map_png = (
         task(html_to_png)
         .validate()
-        .set_task_instance_id("convert_lion_map_png")
+        .set_task_instance_id("lion_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -3092,26 +3921,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_lion_urls,
+            html_path=persist_lion_map,
             config={
                 "full_page": False,
                 "device_scale_factor": 2.0,
                 "wait_for_timeout": 40000,
                 "max_concurrent_pages": 1,
             },
-            **(params.get("convert_lion_map_png") or {}),
+            **(params.get("lion_map_png") or {}),
         )
         .call()
     )
 
-    retrieve_leo_events = (
-        task(filter_df)
+    del persist_lion_map
+
+    lion_sizes = (
+        task(convert_column_values_to_numeric)
         .validate()
-        .set_task_instance_id("retrieve_leo_events")
+        .set_task_instance_id("lion_sizes")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -3119,1536 +3950,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="leopardsightingrep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_leo_events") or {}),
-        )
-        .call()
-    )
-
-    process_leo_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_leo_evs")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            df=retrieve_leo_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_leo_evs") or {}),
+            df=lion_known_other,
+            columns=["Group Size"],
+            **(params.get("lion_sizes") or {}),
         )
         .call()
     )
 
-    normalize_leo_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_leo_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_leo_evs,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_leo_events") or {}),
-        )
-        .call()
-    )
+    del lion_known_other
 
-    drop_leo_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_leo_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_leo_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_leo_prefix") or {}),
-        )
-        .call()
-    )
-
-    map_leopard_cols = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("map_leopard_cols")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            drop_columns=[
-                "index",
-                "time",
-                "event_type",
-                "event_category",
-                "reported_by",
-                "serial_number",
-                "event_type_display",
-                "Comment",
-                "Behavior",
-            ],
-            retain_columns=[],
-            rename_columns={
-                "Female": "female",
-                "Male": "male",
-                "Group Size": "group_size",
-                "Individuals Present": "individuals_present",
-                "Young": "young",
-            },
-            df=drop_leo_prefix,
-            raise_if_not_found=False,
-            **(params.get("map_leopard_cols") or {}),
-        )
-        .call()
-    )
-
-    fill_undefined_leo = (
-        task(fill_missing_values)
-        .validate()
-        .set_task_instance_id("fill_undefined_leo")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_leopard_cols,
-            value="Undefined",
-            subset=["individuals_present"],
-            **(params.get("fill_undefined_leo") or {}),
-        )
-        .call()
-    )
-
-    map_leopards = (
-        task(map_column_value)
-        .validate()
-        .set_task_instance_id("map_leopards")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=fill_undefined_leo,
-            col="individuals_present",
-            mapping={
-                "Undefined": "Undefined",
-                "Other (specify in comments)": "Undefined",
-                "Unknown": "Undefined",
-            },
-            new_col="individuals_present_mapped",
-            default="Undefined",
-            keep_unmapped=True,
-            **(params.get("map_leopards") or {}),
-        )
-        .call()
-    )
-
-    apply_leo_colormap = (
-        task(apply_color_map)
-        .validate()
-        .set_task_instance_id("apply_leo_colormap")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            input_column_name="individuals_present_mapped",
-            output_column_name="colors",
-            colormap="tab10",
-            df=map_leopards,
-            **(params.get("apply_leo_colormap") or {}),
-        )
-        .call()
-    )
-
-    drop_null_leo = (
-        task(drop_null_geometry_1)
-        .validate()
-        .set_task_instance_id("drop_null_leo")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            gdf=apply_leo_colormap,
-            geometry_column="geometry",
-            **(params.get("drop_null_leo") or {}),
-        )
-        .call()
-    )
-
-    generate_leo_layer = (
-        task(create_scatterplot_layer_1)
-        .validate()
-        .set_task_instance_id("generate_leo_layer")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": "colors",
-                "get_line_color": "colors",
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Individuals",
-                "label_column": "individuals_present_mapped",
-                "color_column": "colors",
-                "sort": "ascending",
-            },
-            geodataframe=drop_null_leo,
-            **(params.get("generate_leo_layer") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_leo = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_leo")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_leo_layer,
-            **(params.get("combine_custom_leo") or {}),
-        )
-        .call()
-    )
-
-    draw_leo_map = (
-        task(draw_map_2)
-        .validate()
-        .set_task_instance_id("draw_leo_map")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_leo,
-            view_state=gdf_image_extent,
-            **(params.get("draw_leo_map") or {}),
-        )
-        .call()
-    )
-
-    persist_leo_urls = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_leo_urls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_leo_map,
-            filename="leopard_sightings_map.html",
-            **(params.get("persist_leo_urls") or {}),
-        )
-        .call()
-    )
-
-    leo_map_widget = (
-        task(create_map_widget_single_view)
-        .validate()
-        .set_task_instance_id("leo_map_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Leopard Sightings Map",
-            data=persist_leo_urls,
-            **(params.get("leo_map_widget") or {}),
-        )
-        .call()
-    )
-
-    convert_leo_map_png = (
-        task(html_to_png)
-        .validate()
-        .set_task_instance_id("convert_leo_map_png")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_leo_urls,
-            config={
-                "full_page": False,
-                "device_scale_factor": 2.0,
-                "wait_for_timeout": 40000,
-                "max_concurrent_pages": 1,
-            },
-            **(params.get("convert_leo_map_png") or {}),
-        )
-        .call()
-    )
-
-    retrieve_chee_events = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("retrieve_chee_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="cheetah_sighting_rep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_chee_events") or {}),
-        )
-        .call()
-    )
-
-    process_chee_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_chee_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_chee_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_chee_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_chee_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_chee_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_chee_evs,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_chee_events") or {}),
-        )
-        .call()
-    )
-
-    drop_chee_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_chee_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_chee_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_chee_prefix") or {}),
-        )
-        .call()
-    )
-
-    map_chee_cols = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("map_chee_cols")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            drop_columns=[
-                "index",
-                "time",
-                "event_type",
-                "event_category",
-                "reported_by",
-                "serial_number",
-                "event_type_display",
-                "Comment",
-                "Behavior",
-            ],
-            retain_columns=[],
-            rename_columns={
-                "Female": "female",
-                "Male": "male",
-                "Group Size": "group_size",
-                "Individuals Present": "individuals_present",
-                "Young": "young",
-            },
-            df=drop_chee_prefix,
-            raise_if_not_found=False,
-            **(params.get("map_chee_cols") or {}),
-        )
-        .call()
-    )
-
-    fill_undefined_chee = (
-        task(fill_missing_values)
-        .validate()
-        .set_task_instance_id("fill_undefined_chee")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_chee_cols,
-            value="Undefined",
-            subset=["individuals_present"],
-            **(params.get("fill_undefined_chee") or {}),
-        )
-        .call()
-    )
-
-    map_cheetah = (
-        task(map_column_value)
-        .validate()
-        .set_task_instance_id("map_cheetah")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=fill_undefined_chee,
-            col="individuals_present",
-            mapping={
-                "Undefined": "Undefined",
-                "Other (specify in comments)": "Undefined",
-                "Unknown": "Undefined",
-            },
-            new_col="individuals_present_mapped",
-            default="Undefined",
-            keep_unmapped=True,
-            **(params.get("map_cheetah") or {}),
-        )
-        .call()
-    )
-
-    apply_chee_colormap = (
-        task(apply_color_map)
-        .validate()
-        .set_task_instance_id("apply_chee_colormap")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            input_column_name="individuals_present_mapped",
-            output_column_name="colors",
-            colormap="tab10",
-            df=map_cheetah,
-            **(params.get("apply_chee_colormap") or {}),
-        )
-        .call()
-    )
-
-    drop_null_chee = (
-        task(drop_null_geometry_1)
-        .validate()
-        .set_task_instance_id("drop_null_chee")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            gdf=apply_chee_colormap,
-            geometry_column="geometry",
-            **(params.get("drop_null_chee") or {}),
-        )
-        .call()
-    )
-
-    generate_chee_layer = (
-        task(create_scatterplot_layer_1)
-        .validate()
-        .set_task_instance_id("generate_chee_layer")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": "colors",
-                "get_line_color": "colors",
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Individuals",
-                "label_column": "individuals_present_mapped",
-                "color_column": "colors",
-                "sort": "ascending",
-            },
-            geodataframe=drop_null_chee,
-            **(params.get("generate_chee_layer") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_chee = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_chee")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_chee_layer,
-            **(params.get("combine_custom_chee") or {}),
-        )
-        .call()
-    )
-
-    draw_chee_map = (
-        task(draw_map_2)
-        .validate()
-        .set_task_instance_id("draw_chee_map")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_chee,
-            view_state=gdf_image_extent,
-            **(params.get("draw_chee_map") or {}),
-        )
-        .call()
-    )
-
-    persist_chee_urls = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_chee_urls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_chee_map,
-            filename="cheetah_sightings_map.html",
-            **(params.get("persist_chee_urls") or {}),
-        )
-        .call()
-    )
-
-    chee_map_widget = (
-        task(create_map_widget_single_view)
-        .validate()
-        .set_task_instance_id("chee_map_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Cheetah Sightings Map",
-            data=persist_chee_urls,
-            **(params.get("chee_map_widget") or {}),
-        )
-        .call()
-    )
-
-    convert_chee_map_png = (
-        task(html_to_png)
-        .validate()
-        .set_task_instance_id("convert_chee_map_png")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_chee_urls,
-            config={
-                "full_page": False,
-                "device_scale_factor": 2.0,
-                "wait_for_timeout": 40000,
-                "max_concurrent_pages": 1,
-            },
-            **(params.get("convert_chee_map_png") or {}),
-        )
-        .call()
-    )
-
-    retrieve_gir_events = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("retrieve_gir_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="giraffe_sighting",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_gir_events") or {}),
-        )
-        .call()
-    )
-
-    process_gir_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_gir_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_gir_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_gir_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_gir_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_gir_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_gir_evs,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_gir_events") or {}),
-        )
-        .call()
-    )
-
-    drop_gir_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_gir_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_gir_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_gir_prefix") or {}),
-        )
-        .call()
-    )
-
-    drop_null_gir = (
-        task(drop_null_geometry_1)
-        .validate()
-        .set_task_instance_id("drop_null_gir")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            gdf=drop_gir_prefix,
-            geometry_column="geometry",
-            **(params.get("drop_null_gir") or {}),
-        )
-        .call()
-    )
-
-    generate_gir_layer = (
-        task(create_scatterplot_layer_1)
-        .validate()
-        .set_task_instance_id("generate_gir_layer")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": [72, 61, 139],
-                "get_line_color": [72, 61, 139],
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Giraffe Sightings",
-                "values": [{"label": "Sighting", "color": "#483d8b"}],
-            },
-            geodataframe=drop_null_gir,
-            **(params.get("generate_gir_layer") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_gir = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_gir")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_gir_layer,
-            **(params.get("combine_custom_gir") or {}),
-        )
-        .call()
-    )
-
-    draw_gir_map = (
-        task(draw_map_2)
-        .validate()
-        .set_task_instance_id("draw_gir_map")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_gir,
-            view_state=gdf_image_extent,
-            **(params.get("draw_gir_map") or {}),
-        )
-        .call()
-    )
-
-    persist_gir_urls = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_gir_urls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_gir_map,
-            filename="giraffe_sightings_map.html",
-            **(params.get("persist_gir_urls") or {}),
-        )
-        .call()
-    )
-
-    gir_map_widget = (
-        task(create_map_widget_single_view)
-        .validate()
-        .set_task_instance_id("gir_map_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Giraffe Sightings Map",
-            data=persist_gir_urls,
-            **(params.get("gir_map_widget") or {}),
-        )
-        .call()
-    )
-
-    convert_gir_map_png = (
-        task(html_to_png)
-        .validate()
-        .set_task_instance_id("convert_gir_map_png")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_gir_urls,
-            config={
-                "full_page": False,
-                "device_scale_factor": 2.0,
-                "wait_for_timeout": 40000,
-                "max_concurrent_pages": 1,
-            },
-            **(params.get("convert_gir_map_png") or {}),
-        )
-        .call()
-    )
-
-    retrieve_rhi_events = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("retrieve_rhi_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="rhino_sighting_rep",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_rhi_events") or {}),
-        )
-        .call()
-    )
-
-    process_rhi_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_rhi_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_rhi_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_rhi_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_rhi_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_rhi_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_rhi_evs,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_rhi_events") or {}),
-        )
-        .call()
-    )
-
-    drop_rhi_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_rhi_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_rhi_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_rhi_prefix") or {}),
-        )
-        .call()
-    )
-
-    drop_null_rhi = (
-        task(drop_null_geometry_1)
-        .validate()
-        .set_task_instance_id("drop_null_rhi")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            gdf=drop_rhi_prefix,
-            geometry_column="geometry",
-            **(params.get("drop_null_rhi") or {}),
-        )
-        .call()
-    )
-
-    generate_rhi_layer = (
-        task(create_scatterplot_layer_1)
-        .validate()
-        .set_task_instance_id("generate_rhi_layer")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": [72, 61, 139],
-                "get_line_color": [72, 61, 139],
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Rhino Sightings",
-                "values": [{"label": "Sighting", "color": "#483d8b"}],
-            },
-            geodataframe=drop_null_rhi,
-            **(params.get("generate_rhi_layer") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_rhi = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_rhi")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_rhi_layer,
-            **(params.get("combine_custom_rhi") or {}),
-        )
-        .call()
-    )
-
-    draw_rhi_map = (
-        task(draw_map_2)
-        .validate()
-        .set_task_instance_id("draw_rhi_map")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_rhi,
-            view_state=gdf_image_extent,
-            **(params.get("draw_rhi_map") or {}),
-        )
-        .call()
-    )
-
-    persist_rhi_urls = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_rhi_urls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_rhi_map,
-            filename="rhino_sightings_map.html",
-            **(params.get("persist_rhi_urls") or {}),
-        )
-        .call()
-    )
-
-    rhi_map_widget = (
-        task(create_map_widget_single_view)
-        .validate()
-        .set_task_instance_id("rhi_map_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Rhino Sightings Map",
-            data=persist_rhi_urls,
-            **(params.get("rhi_map_widget") or {}),
-        )
-        .call()
-    )
-
-    convert_rhi_map_png = (
-        task(html_to_png)
-        .validate()
-        .set_task_instance_id("convert_rhi_map_png")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_rhi_urls,
-            config={
-                "full_page": False,
-                "device_scale_factor": 2.0,
-                "wait_for_timeout": 40000,
-                "max_concurrent_pages": 1,
-            },
-            **(params.get("convert_rhi_map_png") or {}),
-        )
-        .call()
-    )
-
-    retrieve_hart_events = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("retrieve_hart_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="hartebeest_sighting",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("retrieve_hart_events") or {}),
-        )
-        .call()
-    )
-
-    process_hart_evs = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_hart_evs")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=retrieve_hart_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_hart_evs") or {}),
-        )
-        .call()
-    )
-
-    normalize_hart_events = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_hart_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_hart_evs,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_hart_events") or {}),
-        )
-        .call()
-    )
-
-    drop_hart_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_hart_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_hart_events,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_hart_prefix") or {}),
-        )
-        .call()
-    )
-
-    drop_null_hart = (
-        task(drop_null_geometry_1)
-        .validate()
-        .set_task_instance_id("drop_null_hart")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            gdf=drop_hart_prefix,
-            geometry_column="geometry",
-            **(params.get("drop_null_hart") or {}),
-        )
-        .call()
-    )
-
-    generate_hart_layer = (
-        task(create_scatterplot_layer_1)
-        .validate()
-        .set_task_instance_id("generate_hart_layer")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            data_url=None,
-            layer_style={
-                "get_fill_color": [72, 61, 139],
-                "get_line_color": [72, 61, 139],
-                "get_radius": 3,
-                "opacity": 0.55,
-                "stroked": True,
-            },
-            legend={
-                "title": "Hartebeest Sightings",
-                "values": [{"label": "Sighting", "color": "#483d8b"}],
-            },
-            geodataframe=drop_null_hart,
-            **(params.get("generate_hart_layer") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_hart = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_hart")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            static_layers=[create_parcels_layer, create_conservancy_layer],
-            grouped_layers=generate_hart_layer,
-            **(params.get("combine_custom_hart") or {}),
-        )
-        .call()
-    )
-
-    draw_hart_map = (
-        task(draw_map_2)
-        .validate()
-        .set_task_instance_id("draw_hart_map")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            tile_layers=configure_base_maps,
-            static=False,
-            title=None,
-            max_zoom=10,
-            legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_hart,
-            view_state=gdf_image_extent,
-            **(params.get("draw_hart_map") or {}),
-        )
-        .call()
-    )
-
-    persist_hart_urls = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("persist_hart_urls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=draw_hart_map,
-            filename="hartebeest_sightings_map.html",
-            **(params.get("persist_hart_urls") or {}),
-        )
-        .call()
-    )
-
-    hart_map_widget = (
-        task(create_map_widget_single_view)
-        .validate()
-        .set_task_instance_id("hart_map_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Hartebeest Sightings Map",
-            data=persist_hart_urls,
-            **(params.get("hart_map_widget") or {}),
-        )
-        .call()
-    )
-
-    convert_hart_map_png = (
-        task(html_to_png)
-        .validate()
-        .set_task_instance_id("convert_hart_map_png")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            html_path=persist_hart_urls,
-            config={
-                "full_page": False,
-                "device_scale_factor": 2.0,
-                "wait_for_timeout": 40000,
-                "max_concurrent_pages": 1,
-            },
-            **(params.get("convert_hart_map_png") or {}),
-        )
-        .call()
-    )
-
-    overall_ele_table = (
+    lion_summary_raw = (
         task(summarize_df)
         .validate()
-        .set_task_instance_id("overall_ele_table")
+        .set_task_instance_id("lion_summary_raw")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -4656,175 +3973,37 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=order_ele_bins,
-            groupby_cols=["herd_composition_mapped"],
+            df=lion_sizes,
+            groupby_cols=["Pride"],
             summary_params=[
                 {
-                    "display_name": "observations",
+                    "display_name": "Sightings",
                     "aggregator": "nunique",
                     "column": "id",
                     "decimal_places": 0,
-                }
-            ],
-            reset_index=True,
-            **(params.get("overall_ele_table") or {}),
-        )
-        .call()
-    )
-
-    rename_ele_table = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("rename_ele_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=overall_ele_table,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={"herd_composition_mapped": "Herd Type"},
-            raise_if_not_found=False,
-            **(params.get("rename_ele_table") or {}),
-        )
-        .call()
-    )
-
-    persist_ele_summary = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_ele_summary")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_ele_table,
-            filename="overall_elephant_summary_table",
-            **(params.get("persist_ele_summary") or {}),
-        )
-        .call()
-    )
-
-    ele_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("ele_table_html")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=rename_ele_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            **(params.get("ele_table_html") or {}),
-        )
-        .call()
-    )
-
-    ele_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("ele_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=ele_table_html,
-            filename="overall_elephant_summary_table.html",
-            **(params.get("ele_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    ele_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("ele_table_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Elephant Herd Composition Summary",
-            data=ele_table_html_url,
-            **(params.get("ele_table_widget") or {}),
-        )
-        .call()
-    )
-
-    overall_buff_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("overall_buff_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=order_buff_bins,
-            groupby_cols=["herd_composition_mapped"],
-            summary_params=[
+                },
                 {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
+                    "display_name": "Average Group Size",
+                    "aggregator": "mean",
+                    "column": "Group Size",
+                    "decimal_places": 1,
+                },
             ],
             reset_index=True,
-            **(params.get("overall_buff_table") or {}),
+            **(params.get("lion_summary_raw") or {}),
         )
         .call()
     )
 
-    rename_buff_table = (
-        task(map_columns)
+    del lion_sizes
+
+    lion_summary = (
+        task(convert_columns_to_int)
         .validate()
-        .set_task_instance_id("rename_buff_table")
+        .set_task_instance_id("lion_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -4832,23 +4011,25 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=overall_buff_table,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={"herd_composition_mapped": "Herd Type"},
-            raise_if_not_found=False,
-            **(params.get("rename_buff_table") or {}),
+            df=lion_summary_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("lion_summary") or {}),
         )
         .call()
     )
 
-    persist_buff_summary = (
-        task(persist_df)
+    del lion_summary_raw
+
+    lion_summary_csv = (
+        task(set_index_column)
         .validate()
-        .set_task_instance_id("persist_buff_summary")
+        .set_task_instance_id("lion_summary_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -4856,281 +4037,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_buff_table,
-            filename="overall_buffalo_summary_table",
-            **(params.get("persist_buff_summary") or {}),
-        )
-        .call()
-    )
-
-    buff_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("buff_table_html")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            dataframe=rename_buff_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            **(params.get("buff_table_html") or {}),
-        )
-        .call()
-    )
-
-    buff_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("buff_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=buff_table_html,
-            filename="overall_buffalo_summary_table.html",
-            **(params.get("buff_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    buff_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("buff_table_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Buffalo Herd Composition Summary",
-            data=buff_table_html_url,
-            **(params.get("buff_table_widget") or {}),
-        )
-        .call()
-    )
-
-    overall_chee_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("overall_chee_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=apply_chee_colormap,
-            groupby_cols=["individuals_present_mapped"],
-            summary_params=[
-                {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
-            ],
-            reset_index=True,
-            **(params.get("overall_chee_table") or {}),
-        )
-        .call()
-    )
-
-    rename_chee_table = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("rename_chee_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=overall_chee_table,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={"individuals_present_mapped": "Individuals"},
-            raise_if_not_found=False,
-            **(params.get("rename_chee_table") or {}),
-        )
-        .call()
-    )
-
-    persist_chee_summary = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_chee_summary")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_chee_table,
-            filename="overall_cheetah_summary_table",
-            **(params.get("persist_chee_summary") or {}),
-        )
-        .call()
-    )
-
-    chee_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("chee_table_html")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=rename_chee_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            **(params.get("chee_table_html") or {}),
-        )
-        .call()
-    )
-
-    chee_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("chee_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=chee_table_html,
-            filename="overall_cheetah_summary_table.html",
-            **(params.get("chee_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    chee_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("chee_table_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Cheetah Sightings Summary",
-            data=chee_table_html_url,
-            **(params.get("chee_table_widget") or {}),
-        )
-        .call()
-    )
-
-    overall_lion_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("overall_lion_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=apply_lion_colormap,
-            groupby_cols=["mapped_pride"],
-            summary_params=[
-                {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
-            ],
-            reset_index=True,
-            **(params.get("overall_lion_table") or {}),
-        )
-        .call()
-    )
-
-    rename_lion_table = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("rename_lion_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=overall_lion_table,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={"mapped_pride": "Pride"},
-            raise_if_not_found=False,
-            **(params.get("rename_lion_table") or {}),
+            df=lion_summary, column="Pride", **(params.get("lion_summary_csv") or {})
         )
         .call()
     )
@@ -5140,7 +4049,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("persist_lion_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5148,22 +4056,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=rename_lion_table,
-            filename="overall_lion_summary_table",
+            df=lion_summary_csv,
+            filename="lion_sightings_per_pride",
+            columns=None,
+            sanitize=False,
             **(params.get("persist_lion_summary") or {}),
         )
         .call()
     )
 
-    lion_table_html = (
+    del lion_summary_csv
+
+    lion_summary_table_html = (
         task(draw_table)
         .validate()
-        .set_task_instance_id("lion_table_html")
+        .set_task_instance_id("lion_summary_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5171,26 +4083,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_lion_table,
+            dataframe=lion_summary,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            **(params.get("lion_table_html") or {}),
+            **(params.get("lion_summary_table_html") or {}),
         )
         .call()
     )
 
-    lion_table_html_url = (
+    del lion_summary
+
+    lion_summary_table_url = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("lion_table_html_url")
+        .set_task_instance_id("lion_summary_table_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5198,41 +4112,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=lion_table_html,
-            filename="overall_lion_summary_table.html",
-            **(params.get("lion_table_html_url") or {}),
+            text=lion_summary_table_html,
+            filename="lion_sightings_per_pride.html",
+            **(params.get("lion_summary_table_url") or {}),
         )
         .call()
     )
 
-    lion_table_widget = (
+    del lion_summary_table_html
+
+    lion_summary_table_widget = (
         task(create_table_widget_single_view)
         .validate()
-        .set_task_instance_id("lion_table_widget")
+        .set_task_instance_id("lion_summary_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Lion Sightings Summary",
-            data=lion_table_html_url,
-            **(params.get("lion_table_widget") or {}),
+            title="Lion Sightings per Pride",
+            data=lion_summary_table_url,
+            **(params.get("lion_summary_table_widget") or {}),
         )
         .call()
     )
 
-    overall_leo_table = (
-        task(summarize_df)
+    del lion_summary_table_url
+
+    leopard_events = (
+        task(filter_df)
         .validate()
-        .set_task_instance_id("overall_leo_table")
+        .set_task_instance_id("leopard_events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5240,29 +4158,73 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=apply_leo_colormap,
-            groupby_cols=["individuals_present_mapped"],
-            summary_params=[
-                {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
-            ],
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="leopardsightingrep",
+            values=None,
             reset_index=True,
-            **(params.get("overall_leo_table") or {}),
+            **(params.get("leopard_events") or {}),
         )
         .call()
     )
 
-    rename_leo_table = (
+    leopard_normalized = (
+        task(normalize_json_column)
+        .validate()
+        .set_task_instance_id("leopard_normalized")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_events,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("leopard_normalized") or {}),
+        )
+        .call()
+    )
+
+    del leopard_events
+
+    leopard_unpacked = (
+        task(drop_column_prefix)
+        .validate()
+        .set_task_instance_id("leopard_unpacked")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_normalized,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("leopard_unpacked") or {}),
+        )
+        .call()
+    )
+
+    del leopard_normalized
+
+    leopard_columns = (
         task(map_columns)
         .validate()
-        .set_task_instance_id("rename_leo_table")
+        .set_task_instance_id("leopard_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5270,23 +4232,33 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=overall_leo_table,
+            df=leopard_unpacked,
             drop_columns=[],
-            retain_columns=[],
-            rename_columns={"individuals_present_mapped": "Individuals"},
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "Individuals Present",
+                "Group Size",
+                "Behavior",
+            ],
+            rename_columns={"time_date": "Date", "Individuals Present": "Individual"},
             raise_if_not_found=False,
-            **(params.get("rename_leo_table") or {}),
+            duplicate_strategy="suffix",
+            **(params.get("leopard_columns") or {}),
         )
         .call()
     )
 
-    persist_leo_summary = (
-        task(persist_df)
+    del leopard_unpacked
+
+    leopard_known = (
+        task(fill_na)
         .validate()
-        .set_task_instance_id("persist_leo_summary")
+        .set_task_instance_id("leopard_known")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5294,22 +4266,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_leo_table,
-            filename="overall_leopard_summary_table",
-            **(params.get("persist_leo_summary") or {}),
+            df=leopard_columns,
+            value="Unknown",
+            columns=["Individual"],
+            **(params.get("leopard_known") or {}),
         )
         .call()
     )
 
-    leo_table_html = (
-        task(draw_table)
+    del leopard_columns
+
+    leopard_known_other = (
+        task(replace_column_values)
         .validate()
-        .set_task_instance_id("leo_table_html")
+        .set_task_instance_id("leopard_known_other")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5317,26 +4290,216 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_leo_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
+            df=leopard_known,
+            columns=["Individual"],
+            value_map={"Other (specify in comments)": "Unknown", "": "Unknown"},
+            inplace=False,
+            errors="ignore",
+            **(params.get("leopard_known_other") or {}),
+        )
+        .call()
+    )
+
+    del leopard_known
+
+    leopard_counts = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("leopard_counts")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_known_other,
+            columns=["Group Size"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("leopard_counts") or {}),
+        )
+        .call()
+    )
+
+    leopard_individual_sorted = (
+        task(sort_values)
+        .validate()
+        .set_task_instance_id("leopard_individual_sorted")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_counts,
+            column_name="Individual",
+            ascending=True,
+            na_position="last",
+            **(params.get("leopard_individual_sorted") or {}),
+        )
+        .call()
+    )
+
+    del leopard_counts
+
+    leopard_individual_colored = (
+        task(apply_color_map)
+        .validate()
+        .set_task_instance_id("leopard_individual_colored")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_individual_sorted,
+            input_column_name="Individual",
+            output_column_name="individual_color",
+            colormap="tab20",
+            no_data_value="Unknown",
+            no_data_color="#bab0ac",
+            **(params.get("leopard_individual_colored") or {}),
+        )
+        .call()
+    )
+
+    del leopard_individual_sorted
+
+    leopard_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("leopard_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=leopard_individual_colored, **(params.get("leopard_located") or {})
+        )
+        .call()
+    )
+
+    del leopard_individual_colored
+
+    leopard_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("leopard_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=leopard_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": "individual_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
             },
-            **(params.get("leo_table_html") or {}),
+            legend={
+                "title": "Individual",
+                "label_column": "Individual",
+                "color_column": "individual_color",
+                "sort": "ascending",
+                "label_suffix": None,
+            },
+            zoom=False,
+            tooltip_columns=["Date", "Individual", "Group Size", "Behavior"],
+            **(params.get("leopard_points") or {}),
         )
         .call()
     )
 
-    leo_table_html_url = (
+    del leopard_located
+
+    leopard_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("leopard_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=leopard_points,
+            **(params.get("leopard_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del leopard_points
+
+    draw_leopard_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_leopard_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=leopard_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_leopard_map") or {}),
+        )
+        .call()
+    )
+
+    del leopard_map_layers
+
+    persist_leopard_map = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("leo_table_html_url")
+        .set_task_instance_id("persist_leopard_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5344,41 +4507,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=leo_table_html,
-            filename="overall_leopard_summary_table.html",
-            **(params.get("leo_table_html_url") or {}),
+            text=draw_leopard_map,
+            filename="leopard_sightings_map.html",
+            **(params.get("persist_leopard_map") or {}),
         )
         .call()
     )
 
-    leo_table_widget = (
-        task(create_table_widget_single_view)
+    del draw_leopard_map
+
+    leopard_map_widget = (
+        task(create_map_widget_single_view)
         .validate()
-        .set_task_instance_id("leo_table_widget")
+        .set_task_instance_id("leopard_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Leopard Sightings Summary",
-            data=leo_table_html_url,
-            **(params.get("leo_table_widget") or {}),
+            title="Leopard Sightings Map",
+            data=persist_leopard_map,
+            **(params.get("leopard_map_widget") or {}),
         )
         .call()
     )
 
-    overall_gir_table = (
-        task(summarize_df)
+    leopard_map_png = (
+        task(html_to_png)
         .validate()
-        .set_task_instance_id("overall_gir_table")
+        .set_task_instance_id("leopard_map_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5386,29 +4551,2203 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=drop_gir_prefix,
-            groupby_cols=["date"],
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            html_path=persist_leopard_map,
+            config={
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 40000,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("leopard_map_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_leopard_map
+
+    leopard_sizes = (
+        task(convert_column_values_to_numeric)
+        .validate()
+        .set_task_instance_id("leopard_sizes")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_known_other,
+            columns=["Group Size"],
+            **(params.get("leopard_sizes") or {}),
+        )
+        .call()
+    )
+
+    del leopard_known_other
+
+    leopard_summary_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("leopard_summary_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_sizes,
+            groupby_cols=["Individual"],
             summary_params=[
                 {
-                    "display_name": "observations",
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Average Group Size",
+                    "aggregator": "mean",
+                    "column": "Group Size",
+                    "decimal_places": 1,
+                },
+            ],
+            reset_index=True,
+            **(params.get("leopard_summary_raw") or {}),
+        )
+        .call()
+    )
+
+    del leopard_sizes
+
+    leopard_summary = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("leopard_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_summary_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("leopard_summary") or {}),
+        )
+        .call()
+    )
+
+    del leopard_summary_raw
+
+    leopard_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("leopard_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=leopard_summary,
+            column="Individual",
+            **(params.get("leopard_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_leopard_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_leopard_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=leopard_summary_csv,
+            filename="leopard_sightings_per_individual",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_leopard_summary") or {}),
+        )
+        .call()
+    )
+
+    del leopard_summary_csv
+
+    leopard_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("leopard_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=leopard_summary,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("leopard_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del leopard_summary
+
+    leopard_summary_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("leopard_summary_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=leopard_summary_table_html,
+            filename="leopard_sightings_per_individual.html",
+            **(params.get("leopard_summary_table_url") or {}),
+        )
+        .call()
+    )
+
+    del leopard_summary_table_html
+
+    leopard_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("leopard_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Leopard Sightings per Individual",
+            data=leopard_summary_table_url,
+            **(params.get("leopard_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del leopard_summary_table_url
+
+    cheetah_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("cheetah_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="cheetah_sighting_rep",
+            values=None,
+            reset_index=True,
+            **(params.get("cheetah_events") or {}),
+        )
+        .call()
+    )
+
+    cheetah_normalized = (
+        task(normalize_json_column)
+        .validate()
+        .set_task_instance_id("cheetah_normalized")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_events,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("cheetah_normalized") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_events
+
+    cheetah_unpacked = (
+        task(drop_column_prefix)
+        .validate()
+        .set_task_instance_id("cheetah_unpacked")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_normalized,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("cheetah_unpacked") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_normalized
+
+    cheetah_columns = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("cheetah_columns")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "Individuals Present",
+                "Group Size",
+                "Behavior",
+            ],
+            rename_columns={"time_date": "Date", "Individuals Present": "Individual"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("cheetah_columns") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_unpacked
+
+    cheetah_known = (
+        task(fill_na)
+        .validate()
+        .set_task_instance_id("cheetah_known")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_columns,
+            value="Unknown",
+            columns=["Individual"],
+            **(params.get("cheetah_known") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_columns
+
+    cheetah_known_other = (
+        task(replace_column_values)
+        .validate()
+        .set_task_instance_id("cheetah_known_other")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_known,
+            columns=["Individual"],
+            value_map={"Other (specify in comments)": "Unknown", "": "Unknown"},
+            inplace=False,
+            errors="ignore",
+            **(params.get("cheetah_known_other") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_known
+
+    cheetah_counts = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("cheetah_counts")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_known_other,
+            columns=["Group Size"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("cheetah_counts") or {}),
+        )
+        .call()
+    )
+
+    cheetah_individual_sorted = (
+        task(sort_values)
+        .validate()
+        .set_task_instance_id("cheetah_individual_sorted")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_counts,
+            column_name="Individual",
+            ascending=True,
+            na_position="last",
+            **(params.get("cheetah_individual_sorted") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_counts
+
+    cheetah_individual_colored = (
+        task(apply_color_map)
+        .validate()
+        .set_task_instance_id("cheetah_individual_colored")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_individual_sorted,
+            input_column_name="Individual",
+            output_column_name="individual_color",
+            colormap="tab20",
+            no_data_value="Unknown",
+            no_data_color="#bab0ac",
+            **(params.get("cheetah_individual_colored") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_individual_sorted
+
+    cheetah_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("cheetah_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=cheetah_individual_colored, **(params.get("cheetah_located") or {})
+        )
+        .call()
+    )
+
+    del cheetah_individual_colored
+
+    cheetah_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("cheetah_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=cheetah_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": "individual_color",
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
+            },
+            legend={
+                "title": "Individual",
+                "label_column": "Individual",
+                "color_column": "individual_color",
+                "sort": "ascending",
+                "label_suffix": None,
+            },
+            zoom=False,
+            tooltip_columns=["Date", "Individual", "Group Size", "Behavior"],
+            **(params.get("cheetah_points") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_located
+
+    cheetah_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("cheetah_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=cheetah_points,
+            **(params.get("cheetah_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_points
+
+    draw_cheetah_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_cheetah_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=cheetah_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_cheetah_map") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_map_layers
+
+    persist_cheetah_map = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_cheetah_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=draw_cheetah_map,
+            filename="cheetah_sightings_map.html",
+            **(params.get("persist_cheetah_map") or {}),
+        )
+        .call()
+    )
+
+    del draw_cheetah_map
+
+    cheetah_map_widget = (
+        task(create_map_widget_single_view)
+        .validate()
+        .set_task_instance_id("cheetah_map_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Cheetah Sightings Map",
+            data=persist_cheetah_map,
+            **(params.get("cheetah_map_widget") or {}),
+        )
+        .call()
+    )
+
+    cheetah_map_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("cheetah_map_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            html_path=persist_cheetah_map,
+            config={
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 40000,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("cheetah_map_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_cheetah_map
+
+    cheetah_sizes = (
+        task(convert_column_values_to_numeric)
+        .validate()
+        .set_task_instance_id("cheetah_sizes")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_known_other,
+            columns=["Group Size"],
+            **(params.get("cheetah_sizes") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_known_other
+
+    cheetah_summary_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("cheetah_summary_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_sizes,
+            groupby_cols=["Individual"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Average Group Size",
+                    "aggregator": "mean",
+                    "column": "Group Size",
+                    "decimal_places": 1,
+                },
+            ],
+            reset_index=True,
+            **(params.get("cheetah_summary_raw") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_sizes
+
+    cheetah_summary = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("cheetah_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_summary_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("cheetah_summary") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_summary_raw
+
+    cheetah_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("cheetah_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=cheetah_summary,
+            column="Individual",
+            **(params.get("cheetah_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_cheetah_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_cheetah_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=cheetah_summary_csv,
+            filename="cheetah_sightings_per_individual",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_cheetah_summary") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_summary_csv
+
+    cheetah_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("cheetah_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=cheetah_summary,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("cheetah_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_summary
+
+    cheetah_summary_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("cheetah_summary_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=cheetah_summary_table_html,
+            filename="cheetah_sightings_per_individual.html",
+            **(params.get("cheetah_summary_table_url") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_summary_table_html
+
+    cheetah_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("cheetah_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Cheetah Sightings per Individual",
+            data=cheetah_summary_table_url,
+            **(params.get("cheetah_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del cheetah_summary_table_url
+
+    giraffe_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("giraffe_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="giraffe_sighting",
+            values=None,
+            reset_index=True,
+            **(params.get("giraffe_events") or {}),
+        )
+        .call()
+    )
+
+    giraffe_normalized = (
+        task(normalize_json_column)
+        .validate()
+        .set_task_instance_id("giraffe_normalized")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_events,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("giraffe_normalized") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_events
+
+    giraffe_unpacked = (
+        task(drop_column_prefix)
+        .validate()
+        .set_task_instance_id("giraffe_unpacked")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_normalized,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("giraffe_unpacked") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_normalized
+
+    giraffe_columns = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("giraffe_columns")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "Total count",
+                "Number of adults",
+                "Number of juveniles",
+                "Number of calves",
+            ],
+            rename_columns={
+                "time_date": "Date",
+                "Total count": "Total Count",
+                "Number of adults": "Adults",
+                "Number of juveniles": "Juveniles",
+                "Number of calves": "Calves",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("giraffe_columns") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_unpacked
+
+    giraffe_counts = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("giraffe_counts")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_columns,
+            columns=["Total Count", "Adults", "Juveniles", "Calves"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("giraffe_counts") or {}),
+        )
+        .call()
+    )
+
+    giraffe_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("giraffe_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=giraffe_counts, **(params.get("giraffe_located") or {}))
+        .call()
+    )
+
+    del giraffe_counts
+
+    giraffe_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("giraffe_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=giraffe_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": [242, 142, 43],
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
+            },
+            legend={
+                "title": "Giraffe sightings",
+                "values": [{"label": "Sighting", "color": "#f28e2b"}],
+            },
+            zoom=False,
+            tooltip_columns=["Date", "Total Count", "Adults", "Juveniles", "Calves"],
+            **(params.get("giraffe_points") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_located
+
+    giraffe_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("giraffe_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=giraffe_points,
+            **(params.get("giraffe_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_points
+
+    draw_giraffe_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_giraffe_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=giraffe_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_giraffe_map") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_map_layers
+
+    persist_giraffe_map = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_giraffe_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=draw_giraffe_map,
+            filename="giraffe_sightings_map.html",
+            **(params.get("persist_giraffe_map") or {}),
+        )
+        .call()
+    )
+
+    del draw_giraffe_map
+
+    giraffe_map_widget = (
+        task(create_map_widget_single_view)
+        .validate()
+        .set_task_instance_id("giraffe_map_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Giraffe Sightings Map",
+            data=persist_giraffe_map,
+            **(params.get("giraffe_map_widget") or {}),
+        )
+        .call()
+    )
+
+    giraffe_map_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("giraffe_map_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            html_path=persist_giraffe_map,
+            config={
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 40000,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("giraffe_map_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_giraffe_map
+
+    giraffe_totals = (
+        task(convert_column_values_to_numeric)
+        .validate()
+        .set_task_instance_id("giraffe_totals")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_columns,
+            columns=["Total Count"],
+            **(params.get("giraffe_totals") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_columns
+
+    giraffe_summary_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("giraffe_summary_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_totals,
+            groupby_cols=["Date"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Giraffes Counted",
+                    "aggregator": "sum",
+                    "column": "Total Count",
+                    "decimal_places": 0,
+                    "blank_if_all_nan": True,
+                },
+            ],
+            reset_index=True,
+            **(params.get("giraffe_summary_raw") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_totals
+
+    giraffe_summary = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("giraffe_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_summary_raw,
+            columns=["Sightings", "Giraffes Counted"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("giraffe_summary") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_summary_raw
+
+    giraffe_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("giraffe_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=giraffe_summary,
+            column="Date",
+            **(params.get("giraffe_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_giraffe_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_giraffe_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=giraffe_summary_csv,
+            filename="giraffe_sightings_per_day",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_giraffe_summary") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_summary_csv
+
+    giraffe_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("giraffe_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=giraffe_summary,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("giraffe_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_summary
+
+    giraffe_summary_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("giraffe_summary_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=giraffe_summary_table_html,
+            filename="giraffe_sightings_per_day.html",
+            **(params.get("giraffe_summary_table_url") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_summary_table_html
+
+    giraffe_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("giraffe_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Giraffe Sightings per Day",
+            data=giraffe_summary_table_url,
+            **(params.get("giraffe_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del giraffe_summary_table_url
+
+    hartebeest_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("hartebeest_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="hartebeest_sighting",
+            values=None,
+            reset_index=True,
+            **(params.get("hartebeest_events") or {}),
+        )
+        .call()
+    )
+
+    hartebeest_normalized = (
+        task(normalize_json_column)
+        .validate()
+        .set_task_instance_id("hartebeest_normalized")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_events,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("hartebeest_normalized") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_events
+
+    hartebeest_unpacked = (
+        task(drop_column_prefix)
+        .validate()
+        .set_task_instance_id("hartebeest_unpacked")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_normalized,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("hartebeest_unpacked") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_normalized
+
+    hartebeest_columns = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("hartebeest_columns")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_unpacked,
+            drop_columns=[],
+            retain_columns=[
+                "id",
+                "time_date",
+                "geometry",
+                "Total count",
+                "Number of adults",
+                "Number of juveniles",
+                "Number of calves",
+            ],
+            rename_columns={
+                "time_date": "Date",
+                "Total count": "Total Count",
+                "Number of adults": "Adults",
+                "Number of juveniles": "Juveniles",
+                "Number of calves": "Calves",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("hartebeest_columns") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_unpacked
+
+    hartebeest_counts = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("hartebeest_counts")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_columns,
+            columns=["Total Count", "Adults", "Juveniles", "Calves"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("hartebeest_counts") or {}),
+        )
+        .call()
+    )
+
+    hartebeest_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("hartebeest_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=hartebeest_counts, **(params.get("hartebeest_located") or {}))
+        .call()
+    )
+
+    del hartebeest_counts
+
+    hartebeest_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("hartebeest_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=hartebeest_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": [176, 122, 161],
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
+            },
+            legend={
+                "title": "Hartebeest sightings",
+                "values": [{"label": "Sighting", "color": "#b07aa1"}],
+            },
+            zoom=False,
+            tooltip_columns=["Date", "Total Count", "Adults", "Juveniles", "Calves"],
+            **(params.get("hartebeest_points") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_located
+
+    hartebeest_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("hartebeest_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=hartebeest_points,
+            **(params.get("hartebeest_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_points
+
+    draw_hartebeest_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_hartebeest_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=hartebeest_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_hartebeest_map") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_map_layers
+
+    persist_hartebeest_map = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_hartebeest_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=draw_hartebeest_map,
+            filename="hartebeest_sightings_map.html",
+            **(params.get("persist_hartebeest_map") or {}),
+        )
+        .call()
+    )
+
+    del draw_hartebeest_map
+
+    hartebeest_map_widget = (
+        task(create_map_widget_single_view)
+        .validate()
+        .set_task_instance_id("hartebeest_map_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Hartebeest Sightings Map",
+            data=persist_hartebeest_map,
+            **(params.get("hartebeest_map_widget") or {}),
+        )
+        .call()
+    )
+
+    hartebeest_map_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("hartebeest_map_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            html_path=persist_hartebeest_map,
+            config={
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 40000,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("hartebeest_map_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_hartebeest_map
+
+    hartebeest_totals = (
+        task(convert_column_values_to_numeric)
+        .validate()
+        .set_task_instance_id("hartebeest_totals")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_columns,
+            columns=["Total Count"],
+            **(params.get("hartebeest_totals") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_columns
+
+    hartebeest_summary_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_totals,
+            groupby_cols=["Date"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                },
+                {
+                    "display_name": "Hartebeest Counted",
+                    "aggregator": "sum",
+                    "column": "Total Count",
+                    "decimal_places": 0,
+                    "blank_if_all_nan": True,
+                },
+            ],
+            reset_index=True,
+            **(params.get("hartebeest_summary_raw") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_totals
+
+    hartebeest_summary = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("hartebeest_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_summary_raw,
+            columns=["Sightings", "Hartebeest Counted"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("hartebeest_summary") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_summary_raw
+
+    hartebeest_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=hartebeest_summary,
+            column="Date",
+            **(params.get("hartebeest_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_hartebeest_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_hartebeest_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=hartebeest_summary_csv,
+            filename="hartebeest_sightings_per_day",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_hartebeest_summary") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_summary_csv
+
+    hartebeest_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=hartebeest_summary,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("hartebeest_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_summary
+
+    hartebeest_summary_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_table_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=hartebeest_summary_table_html,
+            filename="hartebeest_sightings_per_day.html",
+            **(params.get("hartebeest_summary_table_url") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_summary_table_html
+
+    hartebeest_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Hartebeest Sightings per Day",
+            data=hartebeest_summary_table_url,
+            **(params.get("hartebeest_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del hartebeest_summary_table_url
+
+    rhino_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("rhino_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="rhino_sighting_rep",
+            values=None,
+            reset_index=True,
+            **(params.get("rhino_events") or {}),
+        )
+        .call()
+    )
+
+    del extract_event_date
+
+    rhino_columns = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("rhino_columns")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=rhino_events,
+            drop_columns=[],
+            retain_columns=["id", "time_date", "geometry"],
+            rename_columns={"time_date": "Date"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("rhino_columns") or {}),
+        )
+        .call()
+    )
+
+    del rhino_events
+
+    rhino_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("rhino_located")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=rhino_columns, **(params.get("rhino_located") or {}))
+        .call()
+    )
+
+    rhino_points = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("rhino_points")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=rhino_located,
+            data_url=None,
+            layer_style={
+                "get_fill_color": [225, 87, 89],
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
+                "stroked": True,
+            },
+            legend={
+                "title": "Rhino sightings",
+                "values": [{"label": "Sighting", "color": "#e15759"}],
+            },
+            zoom=False,
+            tooltip_columns=["Date"],
+            **(params.get("rhino_points") or {}),
+        )
+        .call()
+    )
+
+    del rhino_located
+
+    rhino_map_layers = (
+        task(combine_map_layers_pydeck)
+        .validate()
+        .set_task_instance_id("rhino_map_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            static_layers=[create_parcels_layer, create_conservancy_layer],
+            grouped_layers=rhino_points,
+            **(params.get("rhino_map_layers") or {}),
+        )
+        .call()
+    )
+
+    del create_conservancy_layer, create_parcels_layer, rhino_points
+
+    draw_rhino_map = (
+        task(draw_map)
+        .validate()
+        .set_task_instance_id("draw_rhino_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_type="html",
+            tile_layers=configure_base_maps,
+            static=False,
+            title=None,
+            max_zoom=20,
+            legend_style={"placement": "bottom-right"},
+            geo_layers=rhino_map_layers,
+            view_state=gdf_image_extent,
+            **(params.get("draw_rhino_map") or {}),
+        )
+        .call()
+    )
+
+    del configure_base_maps, gdf_image_extent, rhino_map_layers
+
+    persist_rhino_map = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_rhino_map")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=draw_rhino_map,
+            filename="rhino_sightings_map.html",
+            **(params.get("persist_rhino_map") or {}),
+        )
+        .call()
+    )
+
+    del draw_rhino_map
+
+    rhino_map_widget = (
+        task(create_map_widget_single_view)
+        .validate()
+        .set_task_instance_id("rhino_map_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Rhino Sightings Map",
+            data=persist_rhino_map,
+            **(params.get("rhino_map_widget") or {}),
+        )
+        .call()
+    )
+
+    rhino_map_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("rhino_map_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            html_path=persist_rhino_map,
+            config={
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 40000,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("rhino_map_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_rhino_map
+
+    rhino_summary_raw = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("rhino_summary_raw")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=rhino_columns,
+            groupby_cols=["Date"],
+            summary_params=[
+                {
+                    "display_name": "Sightings",
                     "aggregator": "nunique",
                     "column": "id",
                     "decimal_places": 0,
                 }
             ],
             reset_index=True,
-            **(params.get("overall_gir_table") or {}),
+            **(params.get("rhino_summary_raw") or {}),
         )
         .call()
     )
 
-    persist_gir_summary = (
-        task(persist_df)
+    del rhino_columns
+
+    rhino_summary = (
+        task(convert_columns_to_int)
         .validate()
-        .set_task_instance_id("persist_gir_summary")
+        .set_task_instance_id("rhino_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5416,22 +6755,71 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
+        .partial(
+            df=rhino_summary_raw,
+            columns=["Sightings"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("rhino_summary") or {}),
+        )
+        .call()
+    )
+
+    del rhino_summary_raw
+
+    rhino_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("rhino_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=rhino_summary, column="Date", **(params.get("rhino_summary_csv") or {})
+        )
+        .call()
+    )
+
+    persist_rhino_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_rhino_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=overall_gir_table,
-            filename="overall_giraffe_summary_table",
-            **(params.get("persist_gir_summary") or {}),
+            df=rhino_summary_csv,
+            filename="rhino_sightings_per_day",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_rhino_summary") or {}),
         )
         .call()
     )
 
-    gir_table_html = (
+    del rhino_summary_csv
+
+    rhino_summary_table_html = (
         task(draw_table)
         .validate()
-        .set_task_instance_id("gir_table_html")
+        .set_task_instance_id("rhino_summary_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5439,26 +6827,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=overall_gir_table,
+            dataframe=rhino_summary,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            **(params.get("gir_table_html") or {}),
+            **(params.get("rhino_summary_table_html") or {}),
         )
         .call()
     )
 
-    gir_table_html_url = (
+    del rhino_summary
+
+    rhino_summary_table_url = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("gir_table_html_url")
+        .set_task_instance_id("rhino_summary_table_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -5466,322 +6856,613 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=gir_table_html,
-            filename="overall_giraffe_summary_table.html",
-            **(params.get("gir_table_html_url") or {}),
+            text=rhino_summary_table_html,
+            filename="rhino_sightings_per_day.html",
+            **(params.get("rhino_summary_table_url") or {}),
         )
         .call()
     )
 
-    gir_table_widget = (
+    del rhino_summary_table_html
+
+    rhino_summary_table_widget = (
         task(create_table_widget_single_view)
         .validate()
-        .set_task_instance_id("gir_table_widget")
+        .set_task_instance_id("rhino_summary_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Giraffe Sightings Summary",
-            data=gir_table_html_url,
-            **(params.get("gir_table_widget") or {}),
+            title="Rhino Sightings per Day",
+            data=rhino_summary_table_url,
+            **(params.get("rhino_summary_table_widget") or {}),
         )
         .call()
     )
 
-    overall_rhi_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("overall_rhi_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=drop_rhi_prefix,
-            groupby_cols=["date"],
-            summary_params=[
-                {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
-            ],
-            reset_index=True,
-            **(params.get("overall_rhi_table") or {}),
-        )
-        .call()
-    )
+    del rhino_summary_table_url
 
-    persist_rhi_summary = (
-        task(persist_df)
+    incident_map_image = (
+        task(create_files_single_view)
         .validate()
-        .set_task_instance_id("persist_rhi_summary")
+        .set_task_instance_id("incident_map_image")
         .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=overall_rhi_table,
-            filename="overall_rhino_summary_table",
-            **(params.get("persist_rhi_summary") or {}),
-        )
-        .call()
-    )
-
-    rhi_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("rhi_table_html")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=overall_rhi_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            **(params.get("rhi_table_html") or {}),
-        )
-        .call()
-    )
-
-    rhi_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("rhi_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=rhi_table_html,
-            filename="overall_rhino_summary_table.html",
-            **(params.get("rhi_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    rhi_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("rhi_table_widget")
-        .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
-        .partial(
-            title="Rhino Sightings Summary",
-            data=rhi_table_html_url,
-            **(params.get("rhi_table_widget") or {}),
-        )
+        .with_tracing()
+        .partial(files=incident_map_png, **(params.get("incident_map_image") or {}))
         .call()
     )
 
-    overall_hart_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("overall_hart_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=drop_hart_prefix,
-            groupby_cols=["date"],
-            summary_params=[
-                {
-                    "display_name": "observations",
-                    "aggregator": "nunique",
-                    "column": "id",
-                    "decimal_places": 0,
-                }
-            ],
-            reset_index=True,
-            **(params.get("overall_hart_table") or {}),
-        )
-        .call()
-    )
+    del incident_map_png
 
-    persist_hart_summary = (
-        task(persist_df)
+    incident_list_file = (
+        task(create_files_single_view)
         .validate()
-        .set_task_instance_id("persist_hart_summary")
+        .set_task_instance_id("incident_list_file")
         .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=overall_hart_table,
-            filename="overall_hart_summary_table",
-            **(params.get("persist_hart_summary") or {}),
-        )
-        .call()
-    )
-
-    hart_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("hart_table_html")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=overall_hart_table,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            **(params.get("hart_table_html") or {}),
-        )
-        .call()
-    )
-
-    hart_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("hart_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            text=hart_table_html,
-            filename="overall_hart_summary_table.html",
-            **(params.get("hart_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    hart_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("hart_table_widget")
-        .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Hartebeest Sightings Summary",
-            data=hart_table_html_url,
-            **(params.get("hart_table_widget") or {}),
+            files=persist_incident_list, **(params.get("incident_list_file") or {})
         )
         .call()
     )
 
-    mnc_events_dashboard = (
+    del persist_incident_list
+
+    incident_types_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("incident_types_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_incident_types, **(params.get("incident_types_file") or {})
+        )
+        .call()
+    )
+
+    del persist_incident_types
+
+    elephant_herd_size_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("elephant_herd_size_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=elephant_herd_size_map_png,
+            **(params.get("elephant_herd_size_map_image") or {}),
+        )
+        .call()
+    )
+
+    del elephant_herd_size_map_png
+
+    elephant_herd_size_chart_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("elephant_herd_size_chart_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=elephant_herd_size_chart_png,
+            **(params.get("elephant_herd_size_chart_image") or {}),
+        )
+        .call()
+    )
+
+    del elephant_herd_size_chart_png
+
+    elephant_herd_type_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("elephant_herd_type_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=elephant_herd_type_map_png,
+            **(params.get("elephant_herd_type_map_image") or {}),
+        )
+        .call()
+    )
+
+    del elephant_herd_type_map_png
+
+    elephant_by_type_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("elephant_by_type_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_elephant_by_type,
+            **(params.get("elephant_by_type_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_elephant_by_type
+
+    buffalo_herd_size_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("buffalo_herd_size_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=buffalo_herd_size_map_png,
+            **(params.get("buffalo_herd_size_map_image") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_herd_size_map_png
+
+    buffalo_herd_size_chart_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("buffalo_herd_size_chart_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=buffalo_herd_size_chart_png,
+            **(params.get("buffalo_herd_size_chart_image") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_herd_size_chart_png
+
+    buffalo_herd_type_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("buffalo_herd_type_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=buffalo_herd_type_map_png,
+            **(params.get("buffalo_herd_type_map_image") or {}),
+        )
+        .call()
+    )
+
+    del buffalo_herd_type_map_png
+
+    buffalo_by_type_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("buffalo_by_type_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_buffalo_by_type, **(params.get("buffalo_by_type_file") or {})
+        )
+        .call()
+    )
+
+    del persist_buffalo_by_type
+
+    lion_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("lion_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=lion_map_png, **(params.get("lion_map_image") or {}))
+        .call()
+    )
+
+    del lion_map_png
+
+    lion_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("lion_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=persist_lion_summary, **(params.get("lion_summary_file") or {}))
+        .call()
+    )
+
+    del persist_lion_summary
+
+    leopard_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("leopard_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=leopard_map_png, **(params.get("leopard_map_image") or {}))
+        .call()
+    )
+
+    del leopard_map_png
+
+    leopard_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("leopard_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_leopard_summary, **(params.get("leopard_summary_file") or {})
+        )
+        .call()
+    )
+
+    del persist_leopard_summary
+
+    cheetah_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("cheetah_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=cheetah_map_png, **(params.get("cheetah_map_image") or {}))
+        .call()
+    )
+
+    del cheetah_map_png
+
+    cheetah_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("cheetah_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_cheetah_summary, **(params.get("cheetah_summary_file") or {})
+        )
+        .call()
+    )
+
+    del persist_cheetah_summary
+
+    giraffe_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("giraffe_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=giraffe_map_png, **(params.get("giraffe_map_image") or {}))
+        .call()
+    )
+
+    del giraffe_map_png
+
+    giraffe_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("giraffe_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_giraffe_summary, **(params.get("giraffe_summary_file") or {})
+        )
+        .call()
+    )
+
+    del persist_giraffe_summary
+
+    hartebeest_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("hartebeest_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=hartebeest_map_png, **(params.get("hartebeest_map_image") or {}))
+        .call()
+    )
+
+    del hartebeest_map_png
+
+    hartebeest_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("hartebeest_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_hartebeest_summary,
+            **(params.get("hartebeest_summary_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_hartebeest_summary
+
+    rhino_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("rhino_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=rhino_map_png, **(params.get("rhino_map_image") or {}))
+        .call()
+    )
+
+    del rhino_map_png
+
+    rhino_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("rhino_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_rhino_summary, **(params.get("rhino_summary_file") or {})
+        )
+        .call()
+    )
+
+    del persist_rhino_summary
+
+    mnc_wildlife_dashboard = (
         task(gather_dashboard)
         .validate()
-        .set_task_instance_id("mnc_events_dashboard")
+        .set_task_instance_id("mnc_wildlife_dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
+                never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[
-                wildlife_map_widget,
-                ele_herd_size_map_widget,
-                ele_herd_comp_map_widget,
-                ele_bar_widget,
-                ele_table_widget,
-                buff_herd_size_map_widget,
-                buff_herd_comp_map_widget,
-                buff_bar_widget,
-                buff_table_widget,
+                incident_map_widget,
+                incident_list_table_widget,
+                incident_types_table_widget,
+                elephant_herd_size_map_widget,
+                elephant_herd_size_chart_widget,
+                elephant_herd_type_map_widget,
+                elephant_by_type_table_widget,
+                buffalo_herd_size_map_widget,
+                buffalo_herd_size_chart_widget,
+                buffalo_herd_type_map_widget,
+                buffalo_by_type_table_widget,
                 lion_map_widget,
-                lion_table_widget,
-                leo_map_widget,
-                leo_table_widget,
-                chee_map_widget,
-                chee_table_widget,
-                gir_map_widget,
-                gir_table_widget,
-                hart_map_widget,
-                hart_table_widget,
-                rhi_map_widget,
-                rhi_table_widget,
+                lion_summary_table_widget,
+                leopard_map_widget,
+                leopard_summary_table_widget,
+                cheetah_map_widget,
+                cheetah_summary_table_widget,
+                giraffe_map_widget,
+                giraffe_summary_table_widget,
+                hartebeest_map_widget,
+                hartebeest_summary_table_widget,
+                rhino_map_widget,
+                rhino_summary_table_widget,
             ],
             time_range=time_range,
             groupers=groupers,
-            **(params.get("mnc_events_dashboard") or {}),
+            files=[
+                incident_map_image,
+                incident_list_file,
+                incident_types_file,
+                elephant_herd_size_map_image,
+                elephant_herd_size_chart_image,
+                elephant_herd_type_map_image,
+                elephant_by_type_file,
+                buffalo_herd_size_map_image,
+                buffalo_herd_size_chart_image,
+                buffalo_herd_type_map_image,
+                buffalo_by_type_file,
+                lion_map_image,
+                lion_summary_file,
+                leopard_map_image,
+                leopard_summary_file,
+                cheetah_map_image,
+                cheetah_summary_file,
+                giraffe_map_image,
+                giraffe_summary_file,
+                hartebeest_map_image,
+                hartebeest_summary_file,
+                rhino_map_image,
+                rhino_summary_file,
+            ],
+            **(params.get("mnc_wildlife_dashboard") or {}),
         )
         .call()
     )
 
-    return mnc_events_dashboard
+    del (
+        workflow_details,
+        time_range,
+        groupers,
+        incident_list_table_widget,
+        incident_types_table_widget,
+        incident_map_widget,
+        elephant_herd_size_chart_widget,
+        elephant_herd_size_map_widget,
+        elephant_herd_type_map_widget,
+        elephant_by_type_table_widget,
+        buffalo_herd_size_chart_widget,
+        buffalo_herd_size_map_widget,
+        buffalo_herd_type_map_widget,
+        buffalo_by_type_table_widget,
+        lion_map_widget,
+        lion_summary_table_widget,
+        leopard_map_widget,
+        leopard_summary_table_widget,
+        cheetah_map_widget,
+        cheetah_summary_table_widget,
+        giraffe_map_widget,
+        giraffe_summary_table_widget,
+        hartebeest_map_widget,
+        hartebeest_summary_table_widget,
+        rhino_map_widget,
+        rhino_summary_table_widget,
+        incident_map_image,
+        incident_list_file,
+        incident_types_file,
+        elephant_herd_size_map_image,
+        elephant_herd_size_chart_image,
+        elephant_herd_type_map_image,
+        elephant_by_type_file,
+        buffalo_herd_size_map_image,
+        buffalo_herd_size_chart_image,
+        buffalo_herd_type_map_image,
+        buffalo_by_type_file,
+        lion_map_image,
+        lion_summary_file,
+        leopard_map_image,
+        leopard_summary_file,
+        cheetah_map_image,
+        cheetah_summary_file,
+        giraffe_map_image,
+        giraffe_summary_file,
+        hartebeest_map_image,
+        hartebeest_summary_file,
+        rhino_map_image,
+        rhino_summary_file,
+    )
+
+    return mnc_wildlife_dashboard
